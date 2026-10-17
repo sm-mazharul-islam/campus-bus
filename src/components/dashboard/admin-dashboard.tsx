@@ -31,6 +31,7 @@ import { createNotification } from "@/actions/notifications";
 import { getUsers, updateUserRole } from "@/actions/users";
 import { signOut } from "next-auth/react";
 import BusMap from "../map/bus-map";
+import ThemeToggle from "../theme/theme-toggle";
 
 interface AdminDashboardProps {
   user: {
@@ -204,7 +205,14 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
   const maintenanceCount = buses.filter((b) => b.status === "MAINTENANCE").length;
   const inactiveBusesCount = buses.filter((b) => b.status === "INACTIVE").length;
 
-  const totalStopsCount = routes.reduce((acc, r) => acc + JSON.parse(r.stops).length, 0);
+  const totalStopsCount = routes.reduce((acc, r) => {
+    try {
+      const stops = typeof r.stops === "string" ? JSON.parse(r.stops) : r.stops;
+      return acc + (Array.isArray(stops) ? stops.length : 0);
+    } catch {
+      return acc;
+    }
+  }, 0);
 
   const fleetStatusData = [
     { name: "Active", count: activeBusesCount },
@@ -212,10 +220,17 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     { name: "Maintenance", count: maintenanceCount }
   ];
 
-  const routeStopsData = routes.map(r => ({
-    name: r.name.split(" to ")[0] || r.name,
-    stops: JSON.parse(r.stops).length
-  }));
+  const routeStopsData = routes.map((r) => {
+    let count = 0;
+    try {
+      const stops = typeof r.stops === "string" ? JSON.parse(r.stops) : r.stops;
+      count = Array.isArray(stops) ? stops.length : 0;
+    } catch {}
+    return {
+      name: r.name.split(" to ")[0] || r.name,
+      stops: count,
+    };
+  });
 
   return (
     <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col font-sans">
@@ -233,7 +248,8 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
           <div className="hidden md:flex flex-col text-right">
             <span className="text-sm font-semibold text-white">{user.name}</span>
             <span className="text-[10px] text-[#D4AF37]">Campus Transport Admin</span>
@@ -394,12 +410,12 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                             <span>{bus.busNumber}</span>
                             {bus.status === "ACTIVE" && (
                               <a
-                                href={`https://www.google.com/maps/search/?api=1&query=${bus.currentLat},${bus.currentLng}`}
+                                href={`https://www.openstreetmap.org/?mlat=${bus.currentLat}&mlon=${bus.currentLng}#map=16/${bus.currentLat}/${bus.currentLng}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-[10px] text-emerald-400 font-bold hover:underline ml-3 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20"
                               >
-                                🌎 Live GPS
+                                🗺️ Live GPS (OSM)
                               </a>
                             )}
                           </td>
@@ -498,6 +514,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                   routes={routes}
                   interactive={true}
                   onAddStop={handleAddStopOnMapClick}
+                  newStops={newRouteStops}
                 />
               </div>
 
