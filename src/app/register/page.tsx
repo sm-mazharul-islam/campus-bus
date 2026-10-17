@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import { registerUser } from "@/actions/auth";
-import { signIn } from "next-auth/react";
+import { signIn, signOut } from "next-auth/react";
 import Link from "next/link";
 import { Compass, User, Mail, Lock, Phone, BookOpen, ShieldAlert, CheckCircle, Bus } from "lucide-react";
+import ThemeToggle from "@/components/theme/theme-toggle";
 
 export default function RegisterPage() {
   const [role, setRole] = useState("STUDENT");
@@ -56,6 +57,9 @@ export default function RegisterPage() {
       setError(res.error);
       setLoading(false);
     } else {
+      try {
+        await signOut({ redirect: false });
+      } catch {}
       // Automatically sign user in using NextAuth Credentials
       await signIn("credentials", {
         email,
@@ -67,6 +71,10 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-[#070a13] text-slate-100 flex items-center justify-center p-4 font-sans relative overflow-hidden">
+      {/* Top right Theme Toggle */}
+      <div className="absolute top-6 right-6 z-20">
+        <ThemeToggle />
+      </div>
       {/* Background glow blur */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-[#003087]/15 rounded-full blur-3xl pointer-events-none" />
 
