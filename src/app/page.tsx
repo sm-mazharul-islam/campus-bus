@@ -11,9 +11,5 @@ export default async function Home() {
   const buses = await getBuses();
   const routes = await getRoutes();
 
-  if (user) {
-    redirect("/dashboard");
-  }
-
-  return <LandingPage buses={buses} routes={routes} />;
+  return <LandingPage buses={buses} routes={routes} user={user} />;
 }
