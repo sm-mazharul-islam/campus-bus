@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Compass,
@@ -19,13 +19,64 @@ import {
   BookOpen,
 } from "lucide-react";
 import BusMap from "@/components/map/bus-map";
+import ThemeToggle from "@/components/theme/theme-toggle";
 
 interface LandingPageProps {
   buses: any[];
   routes: any[];
+  user?: any;
 }
 
-export default function LandingPage({ buses, routes }: LandingPageProps) {
+export default function LandingPage({ buses, routes, user }: LandingPageProps) {
+  // Real-time synchronization for all 3 campus buses on the interactive map
+  const [liveBuses, setLiveBuses] = useState<any[]>(buses);
+
+  useEffect(() => {
+    setLiveBuses(buses);
+  }, [buses]);
+
+  useEffect(() => {
+    try {
+      const channel = new BroadcastChannel("campusbus_realtime");
+      channel.onmessage = (event) => {
+        if (!event.data) return;
+        if (event.data.type === "location-update") {
+          const { busNumber, lat, lng, isTracking, trackingStatus, speedKmH } = event.data.data;
+          setLiveBuses((prev) =>
+            prev.map((b) =>
+              b.busNumber === busNumber
+                ? {
+                    ...b,
+                    currentLat: lat,
+                    currentLng: lng,
+                    isTracking: isTracking !== undefined ? isTracking : b.isTracking,
+                    trackingStatus: trackingStatus || b.trackingStatus,
+                    speedKmH: speedKmH !== undefined ? speedKmH : b.speedKmH,
+                    updatedAt: new Date(),
+                  }
+                : b
+            )
+          );
+        }
+      };
+      return () => channel.close();
+    } catch (e) {}
+  }, []);
+
+  // Periodic polling fallback
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch("/api/buses/location");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.buses) setLiveBuses(data.buses);
+        }
+      } catch (e) {}
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
   // Interactive Delay Estimator states
   const [estimatorRoute, setEstimatorRoute] = useState("Route A");
   const [estimatorTime, setEstimatorTime] = useState("08:00 AM");
@@ -100,19 +151,32 @@ export default function LandingPage({ buses, routes }: LandingPageProps) {
             </div>
           </div>
 
-          <div className="flex gap-4">
-            <Link
-              href="/login"
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/register"
-              className="px-4 py-2 bg-[#003087] hover:bg-[#00205c] border border-[#D4AF37]/35 rounded-xl text-xs font-bold text-white transition-all duration-300 shadow-md animate-float"
-            >
-              Register Pass
-            </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            {user ? (
+              <Link
+                href="/dashboard"
+                className="px-4 py-2 bg-[#003087] hover:bg-[#00205c] border border-[#D4AF37]/35 rounded-xl text-xs font-bold text-white transition-all duration-300 shadow-md animate-float flex items-center gap-1.5"
+              >
+                <span>Console ({user.role === "DRIVER" ? "Driver" : user.role === "ADMIN" ? "Admin" : "Student"})</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#D4AF37]" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="px-4 py-2 bg-[#003087] hover:bg-[#00205c] border border-[#D4AF37]/35 rounded-xl text-xs font-bold text-white transition-all duration-300 shadow-md animate-float"
+                >
+                  Register Pass
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
@@ -219,7 +283,7 @@ export default function LandingPage({ buses, routes }: LandingPageProps) {
           {/* Actual live vector map */}
           <div className="lg:col-span-3 w-full">
             <BusMap
-              buses={buses}
+              buses={liveBuses}
               routes={routes}
             />
           </div>
@@ -350,17 +414,24 @@ export default function LandingPage({ buses, routes }: LandingPageProps) {
               <div className="flex flex-col gap-2 w-full">
                 <Link
                   href="/login?email=driver1@campusbus.com"
-                  className="w-full bg-[#003087] hover:bg-[#00205c] border border-[#D4AF37]/35 py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all duration-300"
+                  className="w-full bg-[#003087] hover:bg-[#00205c] border border-[#D4AF37]/35 py-2 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all duration-300"
                 >
-                  <span>Driver Kalam (Bus 12 - Barishal)</span>
-                  <ArrowRight className="h-4 w-4 text-[#D4AF37]" />
+                  <span>Driver Kalam (Bus 12)</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#D4AF37]" />
+                </Link>
+                <Link
+                  href="/login?email=driver2@campusbus.com"
+                  className="w-full bg-[#003087]/80 hover:bg-[#003087] border border-sky-400/35 py-2 rounded-xl text-xs font-bold text-sky-200 flex items-center justify-center gap-1.5 transition-all duration-300"
+                >
+                  <span>Driver Mofizur (Bus 07)</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-sky-400" />
                 </Link>
                 <Link
                   href="/login?email=driver3@campusbus.com"
-                  className="w-full bg-slate-900/80 hover:bg-slate-900 border border-[#D4AF37]/35 py-2.5 rounded-xl text-xs font-bold text-[#D4AF37] flex items-center justify-center gap-1.5 transition-all duration-300 shadow-md"
+                  className="w-full bg-slate-900/80 hover:bg-slate-900 border border-emerald-400/35 py-2 rounded-xl text-xs font-bold text-emerald-300 flex items-center justify-center gap-1.5 transition-all duration-300 shadow-md"
                 >
-                  <span>Dhaka Driver Solaiman (Bus 99)</span>
-                  <ArrowRight className="h-4 w-4 text-[#D4AF37]" />
+                  <span>Driver Solaiman (Bus 99)</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-emerald-400" />
                 </Link>
               </div>
             </div>
