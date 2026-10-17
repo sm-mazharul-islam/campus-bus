@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-:root {
-  --primary: #003087;      /* Deep Blue */
+:root,
+[data-theme="dark"] {
+  --primary: #003087;      /* Deep Navy */
   --primary-dark: #00205c;
   --accent: #D4AF37;       /* Gold */
   --accent-light: #f4d068;
@@ -10,10 +11,28 @@
   --text-dark: #f8fafc;
   --text-light: #0f172a;
   
-  --background: #0b0f19;   /* Sleek, deep dark mode by default for premium feel */
+  --background: #070a13;   /* Sleek, deep dark mode */
   --foreground: #f1f5f9;
   --card-bg: rgba(18, 24, 36, 0.7);
   --border-color: rgba(212, 175, 55, 0.15); /* Gold outline */
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --primary: #003087;
+  --primary-dark: #00205c;
+  --accent: #B8860B;       /* High-contrast Gold for light backgrounds */
+  --accent-light: #D4AF37;
+  --surface-dark: #ffffff;
+  --surface-light: #f8fafc;
+  --text-dark: #0f172a;
+  --text-light: #0f172a;
+  
+  --background: #f8fafc;   /* Crisp university light mode */
+  --foreground: #0f172a;
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --border-color: rgba(0, 48, 135, 0.12); /* Navy outline */
+  color-scheme: light;
 }
 
 @theme {
@@ -32,6 +51,7 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Glassmorphism custom classes */
@@ -40,6 +60,7 @@ body {
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .glass-panel-gold {
@@ -47,6 +68,7 @@ body {
   backdrop-filter: blur(16px);
   border: 1px solid rgba(212, 175, 55, 0.25);
   box-shadow: 0 8px 32px 0 rgba(212, 175, 55, 0.08);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .gold-glow {
@@ -118,5 +140,224 @@ body {
   background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
                     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   animation: grid-move 8s linear infinite;
+}
+
+/* ==============================================================================
+   LIGHT MODE DESIGN SYSTEM OVERRIDES (EXCEPT INSIDE THE LEAFLET MAP)
+   ============================================================================== */
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="light"] body {
+  background: radial-gradient(circle at top, #f8fafc 0%, #edf2f7 50%, #e2e8f0 100%) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .min-h-screen,
+[data-theme="light"] div[class*="min-h-screen"] {
+  background-color: transparent !important;
+  color: #0f172a !important;
+}
+
+/* Glass Panels in Light Mode */
+[data-theme="light"] .glass-panel:not(.leaflet-container):not(.leaflet-container *) {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  border-color: rgba(0, 48, 135, 0.14) !important;
+  box-shadow: 0 10px 30px -5px rgba(0, 48, 135, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .glass-panel-gold:not(.leaflet-container):not(.leaflet-container *) {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(20px) !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  box-shadow: 0 10px 30px -5px rgba(212, 175, 55, 0.15), 0 4px 12px -2px rgba(0, 0, 0, 0.04) !important;
+  color: #0f172a !important;
+}
+
+/* Headers and Navbars in Light Mode */
+[data-theme="light"] header {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-bottom-color: rgba(0, 48, 135, 0.12) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 48, 135, 0.06) !important;
+}
+
+/* Sections with dark backdrops in Light Mode */
+[data-theme="light"] section {
+  border-color: rgba(0, 48, 135, 0.1) !important;
+}
+
+/* Headings in Light Mode */
+[data-theme="light"] h1,
+[data-theme="light"] h2,
+[data-theme="light"] h3,
+[data-theme="light"] h4,
+[data-theme="light"] h5,
+[data-theme="light"] h6 {
+  color: #0f172a !important;
+}
+
+/* Text overrides in Light Mode (preserving colored buttons and badges) */
+[data-theme="light"] p:not(.leaflet-container *):not(button *):not(a[class*="bg-"] *) {
+  color: #334155 !important;
+}
+
+[data-theme="light"] span.text-white:not(.leaflet-container *):not(button *):not(a[class*="bg-"] *),
+[data-theme="light"] div.text-white:not(.leaflet-container *):not(button *):not(a[class*="bg-"] *),
+[data-theme="light"] a.text-white:not(.leaflet-container *):not([class*="bg-"]) {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] [class*="text-slate-100"]:not(.leaflet-container *):not(button *):not(a[class*="bg-"] *),
+[data-theme="light"] [class*="text-slate-200"]:not(.leaflet-container *):not(button *):not(a[class*="bg-"] *),
+[data-theme="light"] [class*="text-slate-300"]:not(.leaflet-container *):not(button *):not(a[class*="bg-"] *) {
+  color: #1e293b !important;
+}
+
+[data-theme="light"] [class*="text-slate-400"]:not(.leaflet-container *) {
+  color: #475569 !important;
+}
+
+[data-theme="light"] [class*="text-slate-500"]:not(.leaflet-container *) {
+  color: #64748b !important;
+}
+
+/* Borders in Light Mode */
+[data-theme="light"] [class*="border-white"]:not(.leaflet-container):not(.leaflet-container *) {
+  border-color: rgba(0, 48, 135, 0.12) !important;
+}
+
+[data-theme="light"] hr {
+  border-color: rgba(0, 48, 135, 0.1) !important;
+}
+
+/* Form Inputs, Selects, and Textareas in Light Mode */
+[data-theme="light"] input:not(.leaflet-container *),
+[data-theme="light"] select:not(.leaflet-container *),
+[data-theme="light"] textarea:not(.leaflet-container *) {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+[data-theme="light"] input:focus,
+[data-theme="light"] select:focus,
+[data-theme="light"] textarea:focus {
+  border-color: #003087 !important;
+  box-shadow: 0 0 0 3px rgba(0, 48, 135, 0.12) !important;
+}
+
+/* Table styling for Fleet Inventory & Data Grids in Light Mode */
+[data-theme="light"] table {
+  background-color: transparent !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] th {
+  color: #475569 !important;
+  border-bottom-color: rgba(0, 48, 135, 0.12) !important;
+}
+
+[data-theme="light"] td {
+  color: #1e293b !important;
+  border-bottom-color: rgba(0, 48, 135, 0.08) !important;
+}
+
+[data-theme="light"] tr:hover {
+  background-color: rgba(0, 48, 135, 0.04) !important;
+}
+
+/* ==============================================================================
+   MAP COCKPIT CONTROLS & WRAPPER (OUTSIDE THE LEAFLET CANVAS)
+   Strictly preserves .leaflet-container inside untouched!
+   ============================================================================== */
+
+[data-theme="light"] .map-cockpit-header {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-bottom-color: rgba(0, 48, 135, 0.12) !important;
+}
+
+[data-theme="light"] .map-cockpit-header .text-white,
+[data-theme="light"] .map-cockpit-header span.text-white {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .map-cockpit-header .text-slate-400 {
+  color: #64748b !important;
+}
+
+[data-theme="light"] .map-cockpit-header .bg-slate-900 {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .map-cockpit-header input {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .map-cockpit-header select {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .map-cockpit-footer {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-top-color: rgba(0, 48, 135, 0.12) !important;
+  color: #475569 !important;
+}
+
+[data-theme="light"] .map-cockpit-footer span {
+  color: #334155 !important;
+}
+
+[data-theme="light"] .map-cockpit-footer .text-slate-400,
+[data-theme="light"] .map-cockpit-footer .text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Moving Grid Lines in Light Mode */
+[data-theme="light"] .moving-grid {
+  background-image: linear-gradient(to right, rgba(0, 48, 135, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 48, 135, 0.05) 1px, transparent 1px) !important;
+}
+
+/* Status Badges in Light Mode */
+[data-theme="light"] [class*="bg-emerald-500/10"]:not(.leaflet-container *) {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #a7f3d0 !important;
+}
+
+[data-theme="light"] [class*="bg-amber-500/10"]:not(.leaflet-container *) {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+
+[data-theme="light"] [class*="bg-red-500/10"]:not(.leaflet-container *) {
+  background-color: #fef2f2 !important;
+  color: #b91c1c !important;
+  border-color: #fecaca !important;
+}
+
+/* Light Mode Scrollbar */
+[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(0, 48, 135, 0.25);
+}
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 48, 135, 0.45);
 }
 
