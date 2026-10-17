@@ -29,11 +29,13 @@ const mockRoutes = [
   },
   {
     id: "route-3-id",
-    name: "Dhaka Test Route (Gulistan to Science Lab)",
+    name: "Sadar Road & Kawnia to University Campus",
     stops: JSON.stringify([
-      { name: "Gulistan Terminal", lat: 23.7252, lng: 90.4124, order: 1 },
-      { name: "Shahbagh Intersection", lat: 23.7388, lng: 90.3965, order: 2 },
-      { name: "Science Lab Crossing", lat: 23.7374, lng: 90.3802, order: 3 }
+      { name: "Kawnia Terminus", lat: 22.7190, lng: 90.3620, order: 1 },
+      { name: "Sadar Road Point", lat: 22.7035, lng: 90.3685, order: 2 },
+      { name: "Bell's Park Crossing", lat: 22.6980, lng: 90.3600, order: 3 },
+      { name: "Amtala Crossing", lat: 22.6850, lng: 90.3550, order: 4 },
+      { name: "University Main Gate", lat: 22.8025, lng: 90.3522, order: 5 }
     ]),
     schedules: JSON.stringify(["8:00 AM", "10:00 AM", "2:00 PM", "6:00 PM"]),
     busId: "Bus 99"
