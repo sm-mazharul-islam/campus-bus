@@ -1,6 +1,6 @@
 # CampusBus | Real-Time University Transit Telemetry Ecosystem.
 
-CampusBus is a premium, high-fidelity transit tracking and instant notification web application designed for university commuter systems. It features simulated live GPS telemetry stream, dynamic geographic map scaling, real-time alerts with synthesized chimes, role-based developer playgrounds, and beautiful responsive analytics.
+CampusBus is a premium,high-fidelity transit tracking and instant notification web application designed for university commuter systems. It features simulated live GPS telemetry stream, dynamic geographic map scaling, real-time alerts with synthesized chimes, role-based developer playgrounds, and beautiful responsive analytics.
 
 The system runs entirely out of the box with **zero configuration** over a local SQLite database!
 
@@ -57,19 +57,25 @@ The system runs entirely out of the box with **zero configuration** over a local
 Follow these simple steps to run the application locally on your machine:
 
 ### 1. Install Dependencies
+
 Clone the repository and install the standard NPM packages:
+
 ```bash
 npm install
 ```
 
 ### 2. Prepare the Database & Seed
+
 Initialize the SQLite schema tables and seed the developer accounts, active buses, scheduled routes, and initial notification bullets:
+
 ```bash
 node prisma/seed.js
 ```
 
 ### 3. Start the Development Server
+
 Launch the local Next.js development server:
+
 ```bash
 npm run dev
 ```
@@ -82,12 +88,12 @@ Open your browser at **[http://localhost:3000](http://localhost:3000)** to view 
 
 We have pre-seeded test accounts for all roles with single-click auto-fill buttons on the guest landing page for effortless grading:
 
-| Persona Role | Preset Email Address | Test Password | Assigned Route / Bus |
-| :--- | :--- | :--- | :--- |
-| **🎓 Student** | `student@campusbus.com` | `student123` | Barishal Route B / Bus 12 |
-| **🚍 Dhaka Driver** | `driver3@campusbus.com` | `driver123` | Dhaka Metro / Bus 99 |
-| **🚍 Barishal Driver** | `driver1@campusbus.com` | `driver123` | Barishal Route A / Bus 12 |
-| **⚙️ Fleet Admin** | `admin@campusbus.com` | `admin123` | Control Panel Access |
+| Persona Role           | Preset Email Address    | Test Password | Assigned Route / Bus      |
+| :--------------------- | :---------------------- | :------------ | :------------------------ |
+| **🎓 Student**         | `student@campusbus.com` | `student123`  | Barishal Route B / Bus 12 |
+| **🚍 Dhaka Driver**    | `driver3@campusbus.com` | `driver123`   | Dhaka Metro / Bus 99      |
+| **🚍 Barishal Driver** | `driver1@campusbus.com` | `driver123`   | Barishal Route A / Bus 12 |
+| **⚙️ Fleet Admin**     | `admin@campusbus.com`   | `admin123`    | Control Panel Access      |
 
 ---
 
