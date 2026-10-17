@@ -17,13 +17,16 @@ import {
   Info,
 } from "lucide-react";
 import BusMap from "../map/bus-map";
+import ThemeToggle from "../theme/theme-toggle";
 import { getBuses } from "@/actions/buses";
 import { getRoutes } from "@/actions/routes";
 import { getNotifications } from "@/actions/notifications";
+import { updateUserBus } from "@/actions/users";
 import { signOut } from "next-auth/react";
 
 interface StudentDashboardProps {
   user: {
+    id?: string;
     name: string;
     studentId?: string | null;
     department?: string | null;
@@ -38,7 +41,24 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
   const [buses, setBuses] = useState<any[]>([]);
   const [routes, setRoutes] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
+  const [assignedBus, setAssignedBus] = useState<string | null>(user.busNumber || null);
   const [selectedBusNumber, setSelectedBusNumber] = useState<string | null>(user.busNumber || null);
+
+  const handleApplyBus = async (busNumber: string) => {
+    if (user.id) {
+      const res = await updateUserBus(user.id, busNumber);
+      if (res.success) {
+        setAssignedBus(busNumber);
+        setSelectedBusNumber(busNumber);
+        return { success: true };
+      }
+      return { error: res.error || "Failed to update bus pass" };
+    }
+    setAssignedBus(busNumber);
+    setSelectedBusNumber(busNumber);
+    return { success: true };
+  };
+
   const [chatMessages, setChatMessages] = useState<Array<{ sender: "user" | "ai"; text: string }>>([
     { sender: "ai", text: "Hello! I am your CampusBus assistant. Ask me anything about bus schedules, stops, or active statuses." },
   ]);
@@ -114,9 +134,21 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
             });
           }, 7000);
         } else if (event.data.type === "location-update") {
-          const { busNumber, lat, lng } = event.data.data;
+          const { busNumber, lat, lng, isTracking, trackingStatus, speedKmH, lastUpdated } = event.data.data;
           setBuses((prev) =>
-            prev.map((b) => (b.busNumber === busNumber ? { ...b, currentLat: lat, currentLng: lng } : b))
+            prev.map((b) =>
+              b.busNumber === busNumber
+                ? {
+                    ...b,
+                    currentLat: lat,
+                    currentLng: lng,
+                    isTracking: isTracking !== undefined ? isTracking : b.isTracking,
+                    trackingStatus: trackingStatus || b.trackingStatus,
+                    speedKmH: speedKmH !== undefined ? speedKmH : b.speedKmH,
+                    lastLocationUpdate: lastUpdated || new Date().toISOString(),
+                  }
+                : b
+            )
           );
         }
       };
@@ -186,7 +218,8 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
           <div className="hidden md:flex flex-col text-right">
             <span className="text-sm font-semibold text-white">{user.name}</span>
             <span className="text-[10px] text-[#D4AF37]">{user.studentId} • {user.department}</span>
@@ -233,7 +266,7 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
               </div>
               <div>
                 <span className="text-slate-400 block mb-0.5">Assigned Bus</span>
-                <span className="text-amber-400 font-semibold">{user.busNumber || "N/A"}</span>
+                <span className="text-amber-400 font-semibold">{assignedBus || "N/A"}</span>
               </div>
             </div>
           </div>
@@ -289,11 +322,36 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1">
               {/* Left Column: Map Tracker */}
               <div className="md:col-span-2 flex flex-col gap-6">
-                <BusMap
-                  buses={buses}
-                  selectedBusNumber={selectedBusNumber}
-                  routes={routes}
-                />
+                {(() => {
+                  const selectedBus = buses.find((b) => b.busNumber === selectedBusNumber);
+                  const selectedRoute = routes.find((r) => r.busId === selectedBusNumber);
+                  let activeStopIndex = 1;
+                  if (selectedRoute && selectedBus) {
+                    try {
+                      const parsedStops = JSON.parse(selectedRoute.stops);
+                      if (Array.isArray(parsedStops) && parsedStops.length > 0) {
+                        let minDist = Infinity;
+                        parsedStops.forEach((s: any, idx: number) => {
+                          const d = Math.hypot(s.lat - selectedBus.currentLat, s.lng - selectedBus.currentLng);
+                          if (d < minDist) {
+                            minDist = d;
+                            activeStopIndex = idx;
+                          }
+                        });
+                      }
+                    } catch (e) {}
+                  }
+                  return (
+                    <BusMap
+                      buses={buses}
+                      selectedBusNumber={selectedBusNumber}
+                      routes={routes}
+                      currentStopIndex={activeStopIndex}
+                      onApplyBus={handleApplyBus}
+                      currentAssignedBus={assignedBus}
+                    />
+                  );
+                })()}
               </div>
 
               {/* Right Column: Fleet List */}
@@ -321,27 +379,40 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                     const isFavorite = favorites.includes(bus.busNumber);
                     const route = routes.find((r) => r.busId === bus.busNumber);
 
+                    const isSharing = bus.isTracking !== false && bus.status === "ACTIVE";
+                    const googleMapsUrl = `https://www.google.com/maps?q=${bus.currentLat},${bus.currentLng}`;
+
+                    let borderAccent = "border-white/5 hover:border-white/15";
+                    if (isSelected) {
+                      borderAccent = "border-[#D4AF37]/60 shadow-[0_0_15px_rgba(212,175,55,0.12)] bg-slate-900/90";
+                    } else if (bus.busNumber.includes("07")) {
+                      borderAccent = "border-sky-500/20 hover:border-sky-500/40";
+                    } else if (bus.busNumber.includes("99")) {
+                      borderAccent = "border-emerald-500/20 hover:border-emerald-500/40";
+                    }
+
                     return (
                       <div
                         key={bus.id}
                         onClick={() => setSelectedBusNumber(isSelected ? null : bus.busNumber)}
-                        className={`glass-panel p-4 rounded-xl border cursor-pointer transition-all duration-300 flex flex-col gap-2.5 ${
-                          isSelected
-                            ? "border-[#D4AF37]/60 shadow-[0_0_12px_rgba(212,175,55,0.08)] bg-slate-900/90"
-                            : "border-white/5 hover:border-white/15"
-                        }`}
+                        className={`glass-panel p-4 rounded-xl border cursor-pointer transition-all duration-300 flex flex-col gap-2.5 ${borderAccent}`}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className="text-base font-bold text-white">{bus.busNumber}</span>
                             <span
-                              className={`text-[9px] px-2 py-0.5 rounded-full font-semibold border ${
-                                bus.status === "ACTIVE"
-                                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                                  : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                              className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase flex items-center gap-1 border ${
+                                isSharing
+                                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                                  : "bg-amber-500/15 text-amber-300 border-amber-500/30"
                               }`}
                             >
-                              {bus.status}
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  isSharing ? "bg-emerald-400 animate-ping" : "bg-amber-400"
+                                }`}
+                              />
+                              <span>{isSharing ? "LIVE GPS" : "STOPPED"}</span>
                             </span>
                           </div>
                           <button
@@ -362,27 +433,30 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
                           </div>
                         )}
 
-                        {/* GOOGLE MAPS LIVE COORDINATES LINK (WOW Feature!) */}
-                        {isSelected && (
+                        {/* Live Coordinates & Google Maps Link */}
+                        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/5 text-[10px] font-mono">
+                          <span className="text-amber-400 font-bold">
+                            📍 {bus.currentLat.toFixed(5)}, {bus.currentLng.toFixed(5)}
+                          </span>
                           <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${bus.currentLat},${bus.currentLng}`}
+                            href={googleMapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-500/10 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 font-bold rounded-xl transition-all duration-300 shadow-md text-[10px] w-full text-center mt-1"
-                            onClick={(e) => e.stopPropagation()} // Stop triggering setSelectedBusNumber again!
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-sky-400 hover:text-sky-300 font-sans font-bold hover:underline"
                           >
-                            🌎 Open Live GPS on Google Maps
+                            Google Maps ↗
                           </a>
-                        )}
+                        </div>
 
-                        <div className="flex items-center justify-between text-[11px] text-slate-500 border-t border-white/5 pt-2 mt-1">
-                          <span className="flex items-center gap-1">
+                        <div className="flex items-center justify-between text-[11px] text-slate-500 border-t border-white/5 pt-2 mt-0.5">
+                          <span className="flex items-center gap-1 text-slate-400">
                             <User className="h-3 w-3" />
-                            {bus.driverName || "No Driver Assigned"}
+                            {bus.driverName || "Designated Driver"}
                           </span>
-                          <span className="flex items-center gap-1">
+                          <span className="flex items-center gap-1 font-mono text-emerald-400">
                             <Clock className="h-3 w-3" />
-                            Simulated coords
+                            {bus.speedKmH ? `${bus.speedKmH} km/h` : "Auto-synced"}
                           </span>
                         </div>
                       </div>
