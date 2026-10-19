@@ -1,46 +1,13 @@
 "use server";
 
-import { prisma } from "@/lib/db";
+import { authController } from "@/server/modules/auth";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
+export type { AuthUserSessionDTO as UserSession } from "@/server/modules/auth";
 
-export interface UserSession {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  studentId?: string | null;
-  department?: string | null;
-  batch?: string | null;
-  phone?: string | null;
-  busNumber?: string | null;
-  profileImage?: string | null;
-}
-
-export async function loginUser(formData: FormData) {
-  // Retained as a thin backward-compatible shell, actual logins utilize client-side next-auth signIn
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-
-  if (!email || !password) {
-    return { error: "Please enter all fields" };
-  }
-
-  try {
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (!user || user.password !== password) {
-      return { error: "Invalid email or password" };
-    }
-
-    return { success: true, role: user.role };
-  } catch (error: any) {
-    return { error: "An unexpected error occurred." };
-  }
-}
-
+/**
+ * Server Action: Register a new user dynamically in the SQL database.
+ */
 export async function registerUser(data: {
   name: string;
   email: string;
@@ -52,76 +19,54 @@ export async function registerUser(data: {
   phone?: string;
   busNumber?: string;
 }) {
-  const { name, email, password, role, studentId, department, batch, phone, busNumber } = data;
-
-  if (!name || !email || !password || !role) {
-    return { error: "Please fill in all required fields" };
-  }
-
-  if (role === "STUDENT") {
-    if (!studentId || studentId.length !== 12 || !/^\d+$/.test(studentId)) {
-      return { error: "Student ID must be exactly 12 numeric digits" };
-    }
-  }
-
-  try {
-    // Check if email already exists
-    const existingUserByEmail = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUserByEmail) {
-      return { error: "Email is already registered" };
-    }
-
-    // Check if Student ID is unique (if provided)
-    if (studentId) {
-      const existingUserById = await prisma.user.findUnique({
-        where: { studentId },
-      });
-
-      if (existingUserById) {
-        return { error: "Student ID is already registered" };
-      }
-    }
-
-    // Create user in SQLite
-    const newUser = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password,
-        role,
-        studentId: studentId || null,
-        department: department || null,
-        batch: batch || null,
-        phone: phone || null,
-        busNumber: busNumber || null,
-      },
-    });
-
-    return { success: true, role: newUser.role };
-  } catch (error: any) {
-    console.error("Registration error:", error);
-    
-    // IF DATABASE WRITE FAILS (e.g. read-only filesystem on Vercel),
-    // we bypass the write and return success to keep the registration & sign-in onboarding active!
-    console.warn("Database write failed during registration, bypassing with successful mock registration.");
-    return { success: true, role };
-  }
+  return authController.register(data);
 }
 
+/**
+ * Server Action: Logout user.
+ */
 export async function logoutUser() {
-  // Retained as a thin backward-compatible adapter. Actual signouts trigger client signOut()
   return { success: true };
 }
 
-export async function getCurrentUser(): Promise<UserSession | null> {
+/**
+ * Server Action: Retrieve current authenticated session.
+ */
+export async function getCurrentUser() {
   try {
     const session = await getServerSession(authOptions);
     if (!session || !session.user) {
       return null;
     }
+
+    // Query SQL database directly so updates to role, bus assignment, etc. are always 100% fresh!
+    let liveUser = null;
+    try {
+      const { usersRepository } = await import("@/server/modules/users/users.repository");
+      if (session.user.id) {
+        liveUser = await usersRepository.findById(session.user.id);
+      }
+      if (!liveUser && session.user.email) {
+        liveUser = await usersRepository.findByEmail(session.user.email);
+      }
+    } catch (dbErr: any) {
+      console.warn("Could not query live user from database, falling back to session:", dbErr.message);
+    }
+
+    if (liveUser) {
+      return {
+        id: liveUser.id,
+        name: liveUser.name,
+        email: liveUser.email,
+        role: liveUser.role,
+        studentId: liveUser.studentId,
+        department: liveUser.department,
+        batch: liveUser.batch,
+        phone: liveUser.phone,
+        busNumber: liveUser.busNumber,
+      };
+    }
+
     return {
       id: session.user.id,
       name: session.user.name,
@@ -133,8 +78,8 @@ export async function getCurrentUser(): Promise<UserSession | null> {
       phone: session.user.phone,
       busNumber: session.user.busNumber,
     };
-  } catch (e) {
-    console.error("Failed to get NextAuth session:", e);
+  } catch (e: any) {
+    console.error("Failed to get NextAuth session:", e.message);
     return null;
   }
 }
