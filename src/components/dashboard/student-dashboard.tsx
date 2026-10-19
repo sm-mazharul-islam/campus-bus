@@ -12,11 +12,13 @@ import StudentProfileSidebar from "./student/student-profile-sidebar";
 import StudentFleetList from "./student/student-fleet-list";
 import StudentAiChat from "./student/student-ai-chat";
 import StudentNotificationsTab from "./student/student-notifications-tab";
+import StudentRoutePassFinder from "./student/student-route-pass-finder";
 
 interface StudentDashboardProps {
   user: {
     id?: string;
     name: string;
+    email?: string | null;
     studentId?: string | null;
     department?: string | null;
     batch?: string | null;
@@ -42,18 +44,17 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleApplyBus = async (busNumber: string) => {
-    if (user.id) {
-      const res = await updateUserBus(user.id, busNumber);
+    const userIdentifier = user.id || user.email;
+    if (userIdentifier) {
+      const res = await updateUserBus(userIdentifier, busNumber);
       if (res.success) {
         setAssignedBus(busNumber);
         setSelectedBusNumber(busNumber);
         return { success: true };
       }
-      return { error: res.error || "Failed to update bus pass" };
+      return { error: res.error || "Failed to update bus pass in database." };
     }
-    setAssignedBus(busNumber);
-    setSelectedBusNumber(busNumber);
-    return { success: true };
+    return { error: "User session not identified. Please refresh or re-login." };
   };
 
   useEffect(() => {
@@ -72,6 +73,16 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
       }
     }
     fetchData();
+
+    // Check if user followed a shared live driver tracking link (e.g. ?bus=Bus%2012)
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const sharedBus = urlParams.get("bus") || urlParams.get("track");
+      if (sharedBus) {
+        setSelectedBusNumber(sharedBus);
+      }
+    }
+
     const interval = setInterval(fetchData, 3000);
     return () => clearInterval(interval);
   }, []);
@@ -151,26 +162,36 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
 
         <div className="lg:col-span-3 flex flex-col gap-6">
           {activeTab === "track" && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1">
-              <div className="md:col-span-2 flex flex-col gap-6">
-                <BusMap
+            <div className="flex flex-col gap-6 flex-1">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="md:col-span-2 flex flex-col gap-6">
+                  <BusMap
+                    buses={buses}
+                    selectedBusNumber={selectedBusNumber}
+                    routes={routes}
+                    onApplyBus={handleApplyBus}
+                    currentAssignedBus={assignedBus}
+                  />
+                </div>
+
+                <StudentFleetList
                   buses={buses}
-                  selectedBusNumber={selectedBusNumber}
                   routes={routes}
-                  onApplyBus={handleApplyBus}
-                  currentAssignedBus={assignedBus}
+                  searchQuery={searchQuery}
+                  setSearchQuery={setSearchQuery}
+                  selectedBusNumber={selectedBusNumber}
+                  setSelectedBusNumber={setSelectedBusNumber}
+                  favorites={favorites}
+                  toggleFavorite={toggleFavorite}
                 />
               </div>
 
-              <StudentFleetList
-                buses={buses}
+              {/* Dedicated Campus Route and Pass Finder below the map */}
+              <StudentRoutePassFinder
                 routes={routes}
-                searchQuery={searchQuery}
-                setSearchQuery={setSearchQuery}
-                selectedBusNumber={selectedBusNumber}
-                setSelectedBusNumber={setSelectedBusNumber}
-                favorites={favorites}
-                toggleFavorite={toggleFavorite}
+                buses={buses}
+                assignedBus={assignedBus}
+                onApplyBus={handleApplyBus}
               />
             </div>
           )}
