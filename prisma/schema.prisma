@@ -22,15 +22,23 @@ model User {
 }
 
 model Bus {
-  id         String   @id @default(uuid())
-  busNumber  String   @unique
-  driverId   String?  @unique
-  driverName String?
-  capacity   Int      @default(50)
-  status     String   @default("ACTIVE") // ACTIVE, INACTIVE, MAINTENANCE
-  currentLat Float    @default(22.8025)  // Barishal coords
-  currentLng Float    @default(90.3522)
-  updatedAt  DateTime @updatedAt
+  id                 String    @id @default(uuid())
+  busNumber          String    @unique
+  driverId           String?   @unique
+  driverName         String?
+  capacity           Int       @default(50)
+  status             String    @default("ACTIVE") // ACTIVE, INACTIVE, MAINTENANCE
+  currentLat         Float     @default(22.8025)  // Barishal coords
+  currentLng         Float     @default(90.3522)
+  isTracking         Boolean   @default(false)
+  trackingStatus     String    @default("OFFLINE") // SHARING_LIVE, SHARING_STOPPED, OFFLINE
+  speedKmH           Float     @default(0)
+  heading            Float?    @default(0)
+  lastLocationUpdate DateTime? @default(now())
+  emergencySosActive Boolean   @default(false)
+  emergencyIssue      String?
+  emergencyReportedAt DateTime?
+  updatedAt          DateTime  @updatedAt
 }
 
 model Route {
@@ -54,4 +62,19 @@ model BoardingRecord {
   studentName String
   busNumber   String
   timestamp   DateTime @default(now())
+}
+
+model DriverActivity {
+  id           String   @id @default(uuid())
+  driverId     String
+  driverName   String
+  busNumber    String
+  routeName    String
+  origin       String
+  destination  String
+  hoursDriven  Float    @default(0.0)
+  kilometers   Float    @default(0.0)
+  status       String   @default("ACTIVE") // ACTIVE, COMPLETED, STANDBY
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
 }
