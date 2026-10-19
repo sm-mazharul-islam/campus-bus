@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { updateBusLocation, setBusTrackingStatus } from "@/actions/buses";
+import { recordDriverActivity } from "@/actions/driver-activity";
 import type { BusTrackingData } from "@/lib/buses-mock";
 
 export function useDriverGps(
@@ -20,7 +21,10 @@ export function useDriverGps(
   const [currentStopIndex, setCurrentStopIndex] = useState(0);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [steeringAngle, setSteeringAngle] = useState(0);
+  const [sessionKilometers, setSessionKilometers] = useState(0);
+  const [sessionHours, setSessionHours] = useState(0);
   const watchIdRef = useRef<number | null>(null);
+  const updateCounterRef = useRef(0);
 
   useEffect(() => {
     if (myBus && !isSharingLiveGPS && myBus.isTracking) setIsSharingLiveGPS(true);
@@ -34,6 +38,40 @@ export function useDriverGps(
     setLastBroadcastTime(new Date().toLocaleTimeString());
     setTotalUpdatesSent((p) => p + 1);
     setMyBus((p) => (p ? { ...p, currentLat: roundedLat, currentLng: roundedLng, isTracking: true } : null));
+
+    // Calculate incremental distance and drive hours
+    const distDelta = parseFloat(((speed * 3) / 3600).toFixed(3));
+    const hoursDelta = parseFloat((3 / 3600).toFixed(4));
+    setSessionKilometers((prev) => parseFloat((prev + distDelta).toFixed(2)));
+    setSessionHours((prev) => parseFloat((prev + hoursDelta).toFixed(3)));
+
+    // Periodically record activity in database every 4 updates (~12s)
+    updateCounterRef.current += 1;
+    if (updateCounterRef.current % 4 === 0) {
+      try {
+        let stops: any[] = [];
+        if (myRoute && myRoute.stops) {
+          stops = typeof myRoute.stops === "string" ? JSON.parse(myRoute.stops) : myRoute.stops;
+        }
+        const originName = stops[0]?.name || "University Campus Gate";
+        const destName = stops[stops.length - 1]?.name || "Kodomtoli Terminal";
+        const activeRoute = myRoute?.name || "University Campus to Kodomtoli Terminal";
+
+        await recordDriverActivity({
+          driverId: user.studentId || user.name,
+          driverName: user.name,
+          busNumber: myBus.busNumber,
+          routeName: activeRoute,
+          origin: originName,
+          destination: destName,
+          hoursDriven: parseFloat((hoursDelta * 4).toFixed(3)),
+          kilometers: parseFloat((distDelta * 4).toFixed(2)),
+          status: "ACTIVE",
+        });
+      } catch (logErr) {
+        console.warn("Could not log driver activity:", logErr);
+      }
+    }
 
     try {
       const channel = new BroadcastChannel("campusbus_realtime");
@@ -168,6 +206,13 @@ export function useDriverGps(
     } catch {}
   };
 
+  let routeStops: any[] = [];
+  try {
+    routeStops = typeof myRoute?.stops === "string" ? JSON.parse(myRoute.stops) : myRoute?.stops || [];
+  } catch {}
+  const currentStop = routeStops[currentStopIndex] || null;
+  const nextStop = routeStops.length > 0 ? routeStops[(currentStopIndex + 1) % routeStops.length] : null;
+
   return {
     isSharingLiveGPS,
     trackingMode,
@@ -178,6 +223,11 @@ export function useDriverGps(
     totalUpdatesSent,
     lastBroadcastTime,
     currentStopIndex,
+    routeStops,
+    currentStop,
+    nextStop,
+    sessionKilometers,
+    sessionHours,
     speedMultiplier,
     setSpeedMultiplier,
     steeringAngle,
