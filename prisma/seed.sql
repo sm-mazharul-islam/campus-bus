@@ -41,6 +41,11 @@ CREATE TABLE "Bus" (
     "status" VARCHAR(50) DEFAULT 'ACTIVE' NOT NULL CHECK ("status" IN ('ACTIVE', 'INACTIVE', 'MAINTENANCE')),
     "currentLat" DOUBLE PRECISION DEFAULT 22.8025 NOT NULL,
     "currentLng" DOUBLE PRECISION DEFAULT 90.3522 NOT NULL,
+    "isTracking" BOOLEAN DEFAULT false NOT NULL,
+    "trackingStatus" VARCHAR(50) DEFAULT 'OFFLINE' NOT NULL,
+    "speedKmH" DOUBLE PRECISION DEFAULT 0 NOT NULL,
+    "heading" DOUBLE PRECISION DEFAULT 0,
+    "lastLocationUpdate" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT "fk_bus_driver" FOREIGN KEY ("driverId") REFERENCES "User"("id") ON DELETE SET NULL
 );
@@ -92,13 +97,13 @@ VALUES
     ('s0000000-0000-0000-0000-000000000001', 'student@campusbus.com', 'student123', 'Sadia Islam', 'STUDENT', '112233445566', 'CSE', '11th', '+8801733333333', 'Bus 12', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150'),
     ('s0000000-0000-0000-0000-000000000002', 'rahim@campusbus.com', 'student123', 'Rahim Ahmed', 'STUDENT', '223344556677', 'BBA', '12th', '+8801844444444', 'Bus 07', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150');
 
--- Seed Buses with Initial Real-World GPS Coordinates
-INSERT INTO "Bus" ("id", "busNumber", "driverId", "driverName", "capacity", "status", "currentLat", "currentLng")
+-- Seed Buses with Initial Real-World GPS Coordinates & Telemetry
+INSERT INTO "Bus" ("id", "busNumber", "driverId", "driverName", "capacity", "status", "currentLat", "currentLng", "isTracking", "trackingStatus", "speedKmH", "heading")
 VALUES
-    ('b0000000-0000-0000-0000-000000000001', 'Bus 12', 'd0000000-0000-0000-0000-000000000001', 'Abul Kalam', 60, 'ACTIVE', 22.8025, 90.3522),
-    ('b0000000-0000-0000-0000-000000000002', 'Bus 07', 'd0000000-0000-0000-0000-000000000002', 'Mofizur Rahman', 55, 'ACTIVE', 22.7850, 90.3420),
-    ('b0000000-0000-0000-0000-000000000003', 'Bus 99', 'd0000000-0000-0000-0000-000000000003', 'Solaiman Khan', 40, 'ACTIVE', 23.7252, 90.4124),
-    ('b0000000-0000-0000-0000-000000000004', 'Bus 03', NULL, NULL, 50, 'MAINTENANCE', 22.8100, 90.3600);
+    ('b0000000-0000-0000-0000-000000000001', 'Bus 12', 'd0000000-0000-0000-0000-000000000001', 'Abul Kalam', 60, 'ACTIVE', 22.8025, 90.3522, true, 'SHARING_LIVE', 28, 45),
+    ('b0000000-0000-0000-0000-000000000002', 'Bus 07', 'd0000000-0000-0000-0000-000000000002', 'Mofizur Rahman', 55, 'ACTIVE', 22.7850, 90.3420, true, 'SHARING_LIVE', 34, 120),
+    ('b0000000-0000-0000-0000-000000000003', 'Bus 99', 'd0000000-0000-0000-0000-000000000003', 'Solaiman Khan', 40, 'ACTIVE', 23.7252, 90.4124, true, 'SHARING_LIVE', 26, 90),
+    ('b0000000-0000-0000-0000-000000000004', 'Bus 03', NULL, NULL, 50, 'MAINTENANCE', 22.8100, 90.3600, false, 'OFFLINE', 0, 0);
 
 -- Seed Dynamic Transit Routes with Real GPS Coordinates
 INSERT INTO "Route" ("id", "name", "stops", "schedules", "busId")
