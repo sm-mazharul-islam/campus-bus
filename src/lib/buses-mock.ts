@@ -14,7 +14,7 @@ export interface BusTrackingData {
   trackingStatus?: "SHARING_LIVE" | "SHARING_STOPPED" | "OFFLINE";
   lastLocationUpdate?: string;
   speedKmH?: number;
-  heading?: number;
+  heading?: number | null;
 }
 
 export const mockBuses: BusTrackingData[] = [
