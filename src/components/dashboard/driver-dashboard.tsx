@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Gauge, Smartphone, Layers } from "lucide-react";
-import { getBuses } from "@/actions/buses";
+import { getBuses, triggerEmergencySos, withdrawEmergencySos } from "@/actions/buses";
 import type { BusTrackingData } from "@/lib/buses-mock";
 import { getRoutes } from "@/actions/routes";
 import { createNotification } from "@/actions/notifications";
@@ -56,20 +56,44 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
     return () => clearInterval(interval);
   }, [user.busNumber]);
 
-  const handleSOSAlert = async () => {
+  const handleSOSAlert = async (issueText: string) => {
     if (!myBus) return;
-    const res = await createNotification(
-      `EMERGENCY ALERT: ${myBus.busNumber}`,
-      `🚨 Driver ${user.name} has broadcasted an emergency delay alert for ${myBus.busNumber}. Please stand by.`
-    );
-    if (res.success && res.notification) {
+    const res = await triggerEmergencySos(myBus.busNumber, issueText);
+    if ("error" in res && res.error) {
+      alert(`Error triggering SOS: ${res.error}`);
+      return;
+    }
+    if ("bus" in res && res.bus) {
+      setMyBus((p) => (p ? { ...p, ...res.bus } : res.bus));
       try {
         const ch = new BroadcastChannel("campusbus_realtime");
-        ch.postMessage({ type: "notification", data: res.notification });
+        if (res.notification) {
+          ch.postMessage({ type: "notification", data: res.notification });
+        }
         ch.close();
       } catch {}
+      alert(`🚨 Emergency SOS logged in database and broadcasted: ${issueText}`);
     }
-    alert("🚨 Emergency SOS alert broadcasted successfully to all students!");
+  };
+
+  const handleWithdrawSOS = async () => {
+    if (!myBus) return;
+    const res = await withdrawEmergencySos(myBus.busNumber);
+    if ("error" in res && res.error) {
+      alert(`Error withdrawing SOS: ${res.error}`);
+      return;
+    }
+    if ("bus" in res && res.bus) {
+      setMyBus((p) => (p ? { ...p, ...res.bus } : res.bus));
+      try {
+        const ch = new BroadcastChannel("campusbus_realtime");
+        if (res.notification) {
+          ch.postMessage({ type: "notification", data: res.notification });
+        }
+        ch.close();
+      } catch {}
+      alert("✅ Emergency SOS successfully withdrawn in database! Normal route operation resumed.");
+    }
   };
 
   const activeBusNum = myBus?.busNumber || user.busNumber || "Bus 12";
@@ -85,6 +109,11 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
           totalUpdatesSent={gps.totalUpdatesSent}
           lastBroadcastTime={gps.lastBroadcastTime}
           currentSpeed={gps.currentSpeed}
+          assignedRouteName={myRoute?.name}
+          activeStationName={gps.currentStop?.name}
+          activeStationCoords={gps.currentStop ? { lat: gps.currentStop.lat, lng: gps.currentStop.lng } : null}
+          sessionKilometers={gps.sessionKilometers}
+          sessionHours={gps.sessionHours}
           onToggleSharing={gps.handleToggleSharing}
         />
 
@@ -136,6 +165,7 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
                 setSpeedMultiplier={gps.setSpeedMultiplier}
                 onAdvanceStop={gps.handleAdvanceStop}
                 onResetTerminus={gps.handleResetTerminus}
+                currentSpeed={gps.currentSpeed}
               />
             )}
 
@@ -158,7 +188,7 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
               currentLng={myBus?.currentLng || 90.3522}
               onApplyLocation={async (lat, lng) => gps.publishLocationUpdate(lat, lng, 0)}
             />
-            <DriverSosPanel myBus={myBus} onSOSAlert={handleSOSAlert} />
+            <DriverSosPanel myBus={myBus} onSOSAlert={handleSOSAlert} onWithdrawSOS={handleWithdrawSOS} />
           </div>
         </div>
       </div>
