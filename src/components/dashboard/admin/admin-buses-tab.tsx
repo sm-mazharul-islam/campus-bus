@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 
 interface AdminBusesTabProps {
   buses: any[];
+  users?: any[];
   newBusNumber: string;
   setNewBusNumber: (v: string) => void;
   newBusCapacity: number;
@@ -13,11 +14,13 @@ interface AdminBusesTabProps {
   setNewBusStatus: (v: string) => void;
   onCreateBus: (e: React.FormEvent) => void;
   onUpdateBusStatus: (busNumber: string, status: string) => void;
+  onAssignDriver?: (busNumber: string, driverId: string | null) => void;
   onDeleteBus: (busNumber: string) => void;
 }
 
 export default function AdminBusesTab({
   buses,
+  users = [],
   newBusNumber,
   setNewBusNumber,
   newBusCapacity,
@@ -26,8 +29,10 @@ export default function AdminBusesTab({
   setNewBusStatus,
   onCreateBus,
   onUpdateBusStatus,
+  onAssignDriver,
   onDeleteBus,
 }: AdminBusesTabProps) {
+  const drivers = users.filter((u) => u.role === "DRIVER");
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Bus list table */}
@@ -61,7 +66,21 @@ export default function AdminBusesTab({
                     )}
                   </td>
                   <td className="py-3.5 pr-2 text-slate-300">{bus.capacity} seats</td>
-                  <td className="py-3.5 pr-2 text-slate-400">{bus.driverName || "None"}</td>
+                  <td className="py-3.5 pr-2">
+                    <select
+                      value={bus.driverId || ""}
+                      onChange={(e) => onAssignDriver && onAssignDriver(bus.busNumber, e.target.value || null)}
+                      className="bg-slate-900 border border-white/10 rounded px-2 py-1 text-[11px] text-amber-300 font-medium focus:outline-none focus:border-[#D4AF37] cursor-pointer"
+                      title="Assign registered driver directly in PostgreSQL database"
+                    >
+                      <option value="">No Driver (Unassigned)</option>
+                      {drivers.map((d: any) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name} ({d.studentId || d.email})
+                        </option>
+                      ))}
+                    </select>
+                  </td>
                   <td className="py-3.5 pr-2">
                     <select
                       value={bus.status}
