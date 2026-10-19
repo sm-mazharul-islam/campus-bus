@@ -13,6 +13,7 @@ interface DriverSteeringWheelProps {
   setSpeedMultiplier: (speed: number) => void;
   onAdvanceStop: () => void;
   onResetTerminus: () => void;
+  currentSpeed?: number;
 }
 
 export default function DriverSteeringWheel({
@@ -25,6 +26,7 @@ export default function DriverSteeringWheel({
   setSpeedMultiplier,
   onAdvanceStop,
   onResetTerminus,
+  currentSpeed = 25,
 }: DriverSteeringWheelProps) {
   const stops = myRoute?.stops
     ? typeof myRoute.stops === "string"
@@ -39,6 +41,7 @@ export default function DriverSteeringWheel({
     : [];
 
   const currentStopName = stops[currentStopIndex]?.name || "University Main Gate";
+  const nextStopName = stops.length > 0 ? stops[(currentStopIndex + 1) % stops.length]?.name : "Terminus";
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -100,15 +103,21 @@ export default function DriverSteeringWheel({
           </p>
         </div>
 
-        <div className="bg-slate-950/50 p-4 rounded-xl border border-white/5 flex flex-col gap-2.5 text-xs font-mono">
+        <div className="bg-slate-950/50 p-4 rounded-xl border border-white/5 flex flex-col gap-2 text-xs font-mono">
           <div className="flex justify-between items-center font-sans">
             <span className="text-slate-400">Assigned Line</span>
-            <span className="font-bold text-white">{myRoute?.name || "Campus Route"}</span>
+            <span className="font-bold text-white text-right truncate max-w-[180px]">{myRoute?.name || "Campus Route"}</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-slate-400 font-sans">Active Station</span>
-            <span className="text-amber-400 font-bold truncate max-w-[150px]">
-              {currentStopName}
+            <span className="text-amber-400 font-bold truncate max-w-[180px]">
+              {currentStopName} {stops.length > 0 ? `(${currentStopIndex + 1}/${stops.length})` : ""}
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-slate-400 font-sans">Next Station</span>
+            <span className="text-sky-400 font-medium truncate max-w-[180px]">
+              {nextStopName}
             </span>
           </div>
           <div className="flex justify-between items-center">
@@ -116,6 +125,12 @@ export default function DriverSteeringWheel({
             <span className="text-white font-bold">
               {myBus?.currentLat?.toFixed(5) || "0.00000"},{" "}
               {myBus?.currentLng?.toFixed(5) || "0.00000"}
+            </span>
+          </div>
+          <div className="flex justify-between items-center pt-1 border-t border-white/5">
+            <span className="text-slate-400 font-sans">Real-Time Speed</span>
+            <span className="text-emerald-400 font-bold font-mono">
+              {currentSpeed} km/h
             </span>
           </div>
         </div>
