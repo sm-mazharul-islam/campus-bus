@@ -1,33 +1,18 @@
 "use server";
 
-import { prisma } from "@/lib/db";
+import { boardingController } from "@/server/modules/boarding";
+export type { BoardingRecordDTO as BoardingRecordData } from "@/server/modules/boarding";
 
+/**
+ * Server Action: Get all boarding records dynamically from the SQL database.
+ */
 export async function getBoardingRecords() {
-  return prisma.boardingRecord.findMany({
-    orderBy: { timestamp: "desc" }
-  });
+  return boardingController.getAllRecords();
 }
 
+/**
+ * Server Action: Record a student check-in on a bus.
+ */
 export async function recordBoarding(studentId: string, busNumber: string) {
-  try {
-    const student = await prisma.user.findUnique({
-      where: { studentId }
-    });
-
-    if (!student) {
-      return { error: "Student not found with this ID" };
-    }
-
-    const record = await prisma.boardingRecord.create({
-      data: {
-        studentId,
-        studentName: student.name,
-        busNumber,
-      }
-    });
-
-    return { success: true, record };
-  } catch (error: any) {
-    return { error: error.message };
-  }
+  return boardingController.recordBoarding({ studentId, busNumber });
 }
