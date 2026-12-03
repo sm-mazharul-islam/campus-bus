@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Clock } from "lucide-react";
+import { Reveal, Stagger, StaggerItem } from "./motion";
 
 export default function LandingDelayEstimator() {
+  const reduce = useReducedMotion();
   const [estimatorRoute, setEstimatorRoute] = useState("Route A");
   const [estimatorTime, setEstimatorTime] = useState("08:00 AM");
   const [estimatedDelay, setEstimatedDelay] = useState<number | null>(null);
@@ -41,16 +44,17 @@ export default function LandingDelayEstimator() {
   return (
     <>
       {/* SECTION 5 — INTERACTIVE DELAY RISK ESTIMATOR WIDGET */}
-      <section className="py-24 border-b border-white/5 bg-slate-950/40 relative">
+      <section id="estimator" className="py-24 border-b border-white/5 bg-slate-950/40 relative">
         <div className="max-w-3xl w-full mx-auto px-6 text-center flex flex-col gap-8">
-          <div>
+          <Reveal>
             <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block mb-1">Delay Heuristics</span>
             <h2 className="text-3xl font-extrabold text-white">Route Delay Probability Estimator</h2>
             <p className="text-xs text-slate-400 mt-2">
               Select your transit route and expected boarding hour below to calculate traffic delay risks.
             </p>
-          </div>
+          </Reveal>
 
+          <Reveal delay={0.1}>
           <form onSubmit={calculateDelayRisk} className="glass-panel p-6 rounded-2xl border border-[#D4AF37]/20 flex flex-col gap-4 text-left">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
@@ -89,71 +93,81 @@ export default function LandingDelayEstimator() {
               <span>Compute Delay Probability</span>
             </button>
           </form>
+          </Reveal>
 
-          {estimatedDelay !== null && (
-            <div className="p-5 rounded-2xl bg-slate-900 border border-[#D4AF37]/25 text-left flex flex-col gap-2.5 animate-float shadow-xl">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white uppercase tracking-wider">Analysis Result:</span>
-                <span className={`text-xs font-bold px-2 py-0.5 rounded ${
-                  estimatedDelay > 10
-                    ? "bg-red-500/10 text-red-400 border border-red-500/25"
-                    : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25"
-                }`}>
-                  {estimatedDelay}% Delay Risk
-                </span>
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed font-mono">
-                {delayReason} Expected delay on this route: <strong>{estimatedDelay} minutes</strong>.
-              </p>
-            </div>
-          )}
+          <AnimatePresence mode="wait">
+            {estimatedDelay !== null && (
+              <motion.div
+                key={`${estimatorRoute}-${estimatorTime}-${estimatedDelay}`}
+                initial={reduce ? false : { opacity: 0, y: 24, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduce ? undefined : { opacity: 0, y: -16, scale: 0.96 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+                className="p-5 rounded-2xl bg-slate-900 border border-[#D4AF37]/25 text-left flex flex-col gap-2.5 shadow-xl"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white uppercase tracking-wider">Analysis Result:</span>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded ${
+                    estimatedDelay > 10
+                      ? "bg-red-500/10 text-red-400 border border-red-500/25"
+                      : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25"
+                  }`}>
+                    {estimatedDelay}% Delay Risk
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed font-mono">
+                  {delayReason} Expected delay on this route: <strong>{estimatedDelay} minutes</strong>.
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </section>
 
       {/* SECTION 6 — GOOGLE MAPS TELEMETRY TIMELINE */}
       <section className="py-24 border-b border-white/5 relative bg-slate-950/20">
         <div className="max-w-7xl w-full mx-auto px-6 text-center flex flex-col gap-12">
-          <div>
+          <Reveal>
             <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block mb-1">commuter sequence</span>
             <h2 className="text-3xl font-extrabold text-white">Google Maps Telemetry Flow</h2>
             <p className="text-xs text-slate-400 mt-2 max-w-md mx-auto">
               How real-world live GPS positions are synced and redirectable in 4 quick steps.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-left">
-            <div className="glass-panel p-5 rounded-xl border border-white/5 relative flex flex-col gap-3">
+          <Stagger className="grid grid-cols-1 md:grid-cols-4 gap-6 text-left" stagger={0.12}>
+            <StaggerItem className="glass-panel p-5 rounded-xl border border-white/5 relative flex flex-col gap-3">
               <div className="text-base font-extrabold text-[#D4AF37] font-mono">01</div>
               <h4 className="font-bold text-white text-sm">GPS Broadcast</h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 The yellow bus driver console steers and broadcasts coordinates in real-time.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="glass-panel p-5 rounded-xl border border-white/5 relative flex flex-col gap-3">
+            <StaggerItem className="glass-panel p-5 rounded-xl border border-white/5 relative flex flex-col gap-3">
               <div className="text-base font-extrabold text-[#D4AF37] font-mono">02</div>
               <h4 className="font-bold text-white text-sm">Sequence Ticks</h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 Stops automatically transition states from past arrived to active live locations.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="glass-panel p-5 rounded-xl border border-white/5 relative flex flex-col gap-3">
+            <StaggerItem className="glass-panel p-5 rounded-xl border border-white/5 relative flex flex-col gap-3">
               <div className="text-base font-extrabold text-[#D4AF37] font-mono">03</div>
               <h4 className="font-bold text-white text-sm">Google Maps Link</h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 Clickable redirection pins are computed based on the active bus coordinates.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="glass-panel p-5 rounded-xl border border-white/5 relative flex flex-col gap-3">
+            <StaggerItem className="glass-panel p-5 rounded-xl border border-white/5 relative flex flex-col gap-3">
               <div className="text-base font-extrabold text-[#D4AF37] font-mono">04</div>
               <h4 className="font-bold text-white text-sm">Satellite Telemetry</h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 Students click links to preview real-world locations directly on satellite Maps.
               </p>
-            </div>
-          </div>
+            </StaggerItem>
+          </Stagger>
         </div>
       </section>
     </>
