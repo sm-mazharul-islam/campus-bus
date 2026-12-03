@@ -2,7 +2,16 @@
 
 import React, { useState } from "react";
 import { signOut } from "next-auth/react";
-import AdminHeader from "./admin/admin-header";
+import {
+  LayoutDashboard,
+  Activity,
+  Bus as BusIcon,
+  Route as RouteIcon,
+  Bell,
+  Users,
+} from "lucide-react";
+import DashboardShell, { DashboardNavItem } from "./dashboard-shell";
+import AdminStats from "./admin/admin-stats";
 import AdminOverviewCharts from "./admin/admin-overview-charts";
 import AdminBusesTab from "./admin/admin-buses-tab";
 import AdminRoutesTab from "./admin/admin-routes-tab";
@@ -52,37 +61,32 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     return { name: r.name.split(" to ")[0] || r.name, stops: count };
   });
 
-  return (
-    <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col font-sans">
-      <AdminHeader
-        user={user}
-        onLogout={() => signOut({ callbackUrl: "/login" })}
-        totalBuses={admin.buses.length}
-        activeBusesCount={activeBusesCount}
-        maintenanceCount={maintenanceCount}
-        totalStopsCount={totalStopsCount}
-      />
+  const navItems: DashboardNavItem[] = [
+    { id: "overview", label: "Analytics Overview", icon: LayoutDashboard },
+    { id: "activity", label: "Driver Trips", icon: Activity },
+    { id: "buses", label: "Fleet Inventory", icon: BusIcon },
+    { id: "routes", label: "Routes & Stops", icon: RouteIcon },
+    { id: "notifications", label: "Broadcasts", icon: Bell, badge: admin.notifications.length },
+    { id: "users", label: "User Directory", icon: Users },
+  ];
 
-      <div className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6">
-        <div className="flex gap-2 border-b border-white/5 pb-2 overflow-x-auto">
-          {(["overview", "activity", "buses", "routes", "notifications", "users"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveSubTab(tab)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all duration-300 cursor-pointer shrink-0 ${
-                activeSubTab === tab ? "bg-[#003087] text-white border border-[#D4AF37]/35 shadow-lg" : "text-slate-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              {tab === "overview"
-                ? "Analytics Overview"
-                : tab === "activity"
-                ? "Driver Trips & Destinations"
-                : tab === "users"
-                ? "User Directory"
-                : tab}
-            </button>
-          ))}
-        </div>
+  return (
+    <DashboardShell
+      user={{ name: user.name, subtitle: user.email || "Campus Transport Admin" }}
+      roleLabel="Administrator"
+      title="Administrator Console"
+      navItems={navItems}
+      activeId={activeSubTab}
+      onNavigate={(id) => setActiveSubTab(id as typeof activeSubTab)}
+      onLogout={() => signOut({ callbackUrl: "/login" })}
+    >
+      <div className="flex flex-col gap-6">
+        <AdminStats
+          totalBuses={admin.buses.length}
+          activeBusesCount={activeBusesCount}
+          maintenanceCount={maintenanceCount}
+          totalStopsCount={totalStopsCount}
+        />
 
         <div className="flex-1 flex flex-col gap-6">
           {activeSubTab === "overview" && <AdminOverviewCharts fleetStatusData={fleetStatusData} routeStopsData={routeStopsData} />}
@@ -175,6 +179,6 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
           )}
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }
