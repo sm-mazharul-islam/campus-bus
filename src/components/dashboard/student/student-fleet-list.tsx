@@ -31,8 +31,8 @@ export default function StudentFleetList({
   );
 
   return (
-    <div className="md:col-span-1 flex flex-col gap-4">
-      <div className="glass-panel p-4 rounded-2xl border border-white/5 flex flex-col gap-3">
+    <div className="flex flex-col gap-4 xl:h-full xl:min-h-0">
+      <div className="glass-panel p-4 rounded-2xl border border-white/5 flex flex-col gap-3 shrink-0">
         <h3 className="font-bold text-white flex items-center gap-2">
           <Search className="h-4 w-4 text-[#D4AF37]" />
           <span>Transit Fleet</span>
@@ -49,7 +49,7 @@ export default function StudentFleetList({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto max-h-[350px] pr-1 flex flex-col gap-3">
+      <div className="flex flex-col gap-3 pr-1 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
         {filteredBuses.map((bus) => {
           const isSelected = selectedBusNumber === bus.busNumber;
           const isFavorite = favorites.includes(bus.busNumber);
@@ -57,13 +57,9 @@ export default function StudentFleetList({
           const isSharing = bus.isTracking !== false && bus.status === "ACTIVE";
           const googleMapsUrl = `https://www.google.com/maps?q=${bus.currentLat},${bus.currentLng}`;
 
-          let borderAccent = "border-white/5 hover:border-white/15";
+          let borderAccent = "border-white/5 hover:border-[#D4AF37]/25";
           if (isSelected) {
             borderAccent = "border-[#D4AF37]/60 shadow-[0_0_15px_rgba(212,175,55,0.12)] bg-slate-900/90";
-          } else if (bus.busNumber.includes("07")) {
-            borderAccent = "border-sky-500/20 hover:border-sky-500/40";
-          } else if (bus.busNumber.includes("99")) {
-            borderAccent = "border-emerald-500/20 hover:border-emerald-500/40";
           }
 
           return (
@@ -78,13 +74,13 @@ export default function StudentFleetList({
                   <span
                     className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase flex items-center gap-1 border ${
                       isSharing
-                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                        : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                        ? "bg-[#D4AF37]/15 text-[#D4AF37] border-[#D4AF37]/30"
+                        : "bg-slate-500/10 text-slate-400 border-slate-500/25"
                     }`}
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
-                        isSharing ? "bg-emerald-400 animate-ping" : "bg-amber-400"
+                        isSharing ? "bg-[#D4AF37] animate-ping" : "bg-slate-500"
                       }`}
                     />
                     <span>{isSharing ? "LIVE GPS" : "STOPPED"}</span>
@@ -95,7 +91,7 @@ export default function StudentFleetList({
                     e.stopPropagation();
                     toggleFavorite(bus.busNumber);
                   }}
-                  className="p-1 text-slate-500 hover:text-amber-400 transition-colors"
+                  className="p-1 text-slate-500 hover:text-[#D4AF37] transition-colors"
                 >
                   <Star className={`h-4.5 w-4.5 ${isFavorite ? "fill-[#D4AF37] text-[#D4AF37]" : ""}`} />
                 </button>
@@ -110,7 +106,7 @@ export default function StudentFleetList({
 
               {/* Live Coordinates & Google Maps Link */}
               <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-white/5 text-[10px] font-mono">
-                <span className="text-amber-400 font-bold">
+                <span className="text-[#D4AF37] font-bold">
                   📍 {bus.currentLat.toFixed(5)}, {bus.currentLng.toFixed(5)}
                 </span>
                 <a
@@ -118,7 +114,7 @@ export default function StudentFleetList({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="text-sky-400 hover:text-sky-300 font-sans font-bold hover:underline"
+                  className="text-[#D4AF37] hover:text-[#f4d068] font-sans font-bold hover:underline"
                 >
                   Google Maps ↗
                 </a>
@@ -129,7 +125,7 @@ export default function StudentFleetList({
                   <User className="h-3 w-3" />
                   {bus.driverName || "Designated Driver"}
                 </span>
-                <span className="flex items-center gap-1 font-mono text-emerald-400">
+                <span className="flex items-center gap-1 font-mono text-[#D4AF37]">
                   <Clock className="h-3 w-3" />
                   {bus.speedKmH ? `${bus.speedKmH} km/h` : "Auto-synced"}
                 </span>
