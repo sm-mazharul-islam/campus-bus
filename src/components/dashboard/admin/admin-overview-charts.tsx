@@ -24,10 +24,11 @@ export default function AdminOverviewCharts({
   routeStopsData,
 }: AdminOverviewChartsProps) {
   const tooltipStyle = {
-    backgroundColor: "#0f172a",
-    border: "1px solid rgba(212,175,55,0.25)",
+    backgroundColor: "var(--surface-dark)",
+    border: "1px solid var(--border-color)",
     borderRadius: "8px",
     fontSize: "12px",
+    color: "var(--foreground)",
   };
 
   return (
@@ -41,7 +42,7 @@ export default function AdminOverviewCharts({
         <div className="h-[250px] w-full mt-2">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={fleetStatusData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
               <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
               <YAxis stroke="#64748b" fontSize={11} />
               <Tooltip contentStyle={tooltipStyle} />
@@ -60,7 +61,7 @@ export default function AdminOverviewCharts({
         <div className="h-[250px] w-full mt-2">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={routeStopsData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
               <XAxis dataKey="name" stroke="#64748b" fontSize={10} />
               <YAxis stroke="#64748b" fontSize={11} />
               <Tooltip contentStyle={tooltipStyle} />
