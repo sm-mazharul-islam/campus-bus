@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import LandingNavbar from "./landing/landing-navbar";
 import LandingHero from "./landing/landing-hero";
 import LandingTelemetry from "./landing/landing-telemetry";
 import LandingBusShowcase from "./landing/landing-bus-showcase";
@@ -56,7 +57,8 @@ export default function LandingPage({ buses, routes, user }: LandingPageProps) {
 
   return (
     <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col font-sans relative overflow-x-hidden">
-      <LandingHero user={user} />
+      <LandingNavbar user={user} />
+      <LandingHero />
       <LandingTelemetry liveBuses={liveBuses} routes={routes} />
       <LandingBusShowcase />
       <LandingPersonas />
