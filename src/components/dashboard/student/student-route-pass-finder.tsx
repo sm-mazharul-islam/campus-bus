@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Route as RouteIcon, MapPin, Navigation, Bus, Clock, CheckCircle2, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { Route as RouteIcon, MapPin, Navigation, Bus, Clock, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
 
 interface StudentRoutePassFinderProps {
   routes: any[];
@@ -95,7 +95,7 @@ export default function StudentRoutePassFinder({
   };
 
   return (
-    <div className="glass-panel p-6 rounded-2xl border border-white/5 flex flex-col gap-5 relative overflow-hidden">
+    <div className="glass-panel p-4 rounded-2xl border border-white/5 flex flex-col gap-3.5 relative overflow-hidden shrink-0">
       <div className="absolute top-0 right-0 w-32 h-32 bg-[#D4AF37]/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header */}
@@ -107,8 +107,8 @@ export default function StudentRoutePassFinder({
           <div>
             <h3 className="font-bold text-white text-base flex items-center gap-2">
               <span>Campus Route & Bus Pass Finder</span>
-              <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-mono">
-                SQL DATABASE SYNCED
+              <span className="text-[10px] bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/25 px-2 py-0.5 rounded font-mono">
+                DATABASE SYNCED
               </span>
             </h3>
             <p className="text-xs text-slate-400">
@@ -129,7 +129,7 @@ export default function StudentRoutePassFinder({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
           <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <MapPin className="h-3 w-3 text-sky-400" />
+            <MapPin className="h-3 w-3 text-[#D4AF37]" />
             <span>Boarding Station (Origin)</span>
           </label>
           <select
@@ -151,7 +151,7 @@ export default function StudentRoutePassFinder({
 
         <div className="flex flex-col gap-1.5">
           <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <Navigation className="h-3 w-3 text-emerald-400" />
+            <Navigation className="h-3 w-3 text-[#D4AF37]" />
             <span>Destination Station</span>
           </label>
           <select
@@ -219,12 +219,12 @@ export default function StudentRoutePassFinder({
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs bg-[#003087]/50 text-sky-300 border border-sky-400/30 px-2.5 py-1 rounded-xl font-bold font-mono">
+              <span className="text-xs bg-[#003087]/60 text-[#D4AF37] border border-[#D4AF37]/35 px-2.5 py-1 rounded-xl font-bold font-mono">
                 Bus: {matchedRoute.busId || "Unassigned"}
               </span>
               {matchedBus?.status === "ACTIVE" && (
-                <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                <span className="text-[10px] bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/25 px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-ping" />
                   LIVE ON MAP
                 </span>
               )}
@@ -245,9 +245,9 @@ export default function StudentRoutePassFinder({
                     <div
                       className={`px-3 py-1.5 rounded-xl border text-xs whitespace-nowrap flex items-center gap-1.5 transition-all ${
                         isOrigin
-                          ? "bg-sky-500/20 border-sky-400 text-sky-300 font-bold shadow"
+                          ? "bg-[#D4AF37]/20 border-[#D4AF37] text-[#D4AF37] font-bold shadow"
                           : isDest
-                          ? "bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold shadow"
+                          ? "bg-[#003087]/70 border-[#D4AF37]/50 text-white font-bold shadow"
                           : "bg-slate-900 border-white/5 text-slate-300"
                       }`}
                     >
@@ -266,7 +266,7 @@ export default function StudentRoutePassFinder({
           {/* Timetable Schedules & Pass Action */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-white/5">
             <div className="flex items-center gap-2 flex-wrap">
-              <Clock className="h-4 w-4 text-sky-400 shrink-0" />
+              <Clock className="h-4 w-4 text-[#D4AF37] shrink-0" />
               <span className="text-[11px] text-slate-400 font-medium">Daily Departures:</span>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {schedules.map((time: string, idx: number) => (
@@ -283,7 +283,7 @@ export default function StudentRoutePassFinder({
             {matchedRoute.busId && (
               <div>
                 {assignedBus === matchedRoute.busId ? (
-                  <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                  <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4" />
                     <span>Your Verified Bus Pass</span>
                   </div>
@@ -306,7 +306,7 @@ export default function StudentRoutePassFinder({
             <div
               className={`p-2.5 rounded-xl text-xs font-medium ${
                 applyResult.type === "success"
-                  ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-300"
+                  ? "bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37]"
                   : "bg-red-500/10 border border-red-500/30 text-red-300"
               }`}
             >
