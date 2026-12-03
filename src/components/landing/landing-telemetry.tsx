@@ -2,6 +2,7 @@
 
 import React from "react";
 import BusMap from "@/components/map/bus-map";
+import { Reveal, Stagger, StaggerItem } from "./motion";
 
 interface LandingTelemetryProps {
   liveBuses: any[];
@@ -13,7 +14,10 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
     <section id="telemetry" className="py-24 border-b border-white/5 bg-slate-950/20 relative">
       <div className="max-w-7xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-5 gap-12 items-center">
         {/* Map details */}
-        <div className="lg:col-span-2 flex flex-col gap-6 text-center lg:text-left">
+        <Reveal
+          direction="left"
+          className="lg:col-span-2 flex flex-col gap-6 text-center lg:text-left"
+        >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 rounded-full border border-emerald-500/25 w-fit mx-auto lg:mx-0">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
             <span className="text-[10px] uppercase tracking-wider font-bold text-emerald-400 font-mono">
@@ -36,8 +40,8 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
               Live Sequence Telemetry (Bus 12)
             </span>
 
-            <div className="flex flex-col gap-3.5 mt-2">
-              <div className="flex items-center gap-3">
+            <Stagger className="flex flex-col gap-3.5 mt-2" stagger={0.09} amount={0.4}>
+              <StaggerItem className="flex items-center gap-3">
                 <div className="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-[10px] font-bold">
                   ✓
                 </div>
@@ -47,9 +51,9 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
                     Nathullabad Bus Terminal <span className="text-slate-500 font-mono font-medium">(Arrived 07:35 AM)</span>
                   </span>
                 </div>
-              </div>
+              </StaggerItem>
 
-              <div className="flex items-center gap-3">
+              <StaggerItem className="flex items-center gap-3">
                 <div className="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-[#D4AF37] text-[10px] font-bold animate-pulse">
                   ⚡
                 </div>
@@ -61,9 +65,9 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
                     Choumatha Circle Crossing <span className="text-[#D4AF37] font-mono font-black animate-pulse">(ACTIVE)</span>
                   </span>
                 </div>
-              </div>
+              </StaggerItem>
 
-              <div className="flex items-center gap-3">
+              <StaggerItem className="flex items-center gap-3">
                 <div className="w-5 h-5 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 text-[10px] font-bold">
                   ⏱
                 </div>
@@ -73,9 +77,9 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
                     Rupatali Junction Terminal <span className="text-sky-400 font-mono font-bold">(ETA: In 4 mins)</span>
                   </span>
                 </div>
-              </div>
+              </StaggerItem>
 
-              <div className="flex items-center gap-3">
+              <StaggerItem className="flex items-center gap-3">
                 <div className="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-500 text-[10px] font-bold">
                   ⌛
                 </div>
@@ -85,15 +89,15 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
                     University Main Gate <span className="text-slate-500 font-mono">(Scheduled 08:05 AM)</span>
                   </span>
                 </div>
-              </div>
-            </div>
+              </StaggerItem>
+            </Stagger>
           </div>
-        </div>
+        </Reveal>
 
         {/* Live Vector Map */}
-        <div className="lg:col-span-3 w-full">
+        <Reveal direction="right" delay={0.15} className="lg:col-span-3 w-full">
           <BusMap buses={liveBuses} routes={routes} />
-        </div>
+        </Reveal>
       </div>
     </section>
   );
