@@ -1,13 +1,17 @@
 "use client";
 
 import React from "react";
+import { Reveal, Stagger, StaggerItem } from "./motion";
 
 export default function LandingBusShowcase() {
   return (
-    <section className="py-24 border-b border-white/5 bg-slate-950/40 relative">
+    <section id="fleet" className="py-24 border-b border-white/5 bg-slate-950/40 relative">
       <div className="max-w-7xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Vector representation of BU Yellow Bus */}
-        <div className="glass-panel-gold p-8 rounded-3xl border border-[#D4AF37]/35 flex flex-col gap-6 relative justify-center items-center overflow-hidden min-h-[350px] shadow-[0_0_20px_rgba(212,175,55,0.05)]">
+        <Reveal
+          direction="left"
+          className="glass-panel-gold p-8 rounded-3xl border border-[#D4AF37]/35 flex flex-col gap-6 relative justify-center items-center overflow-hidden min-h-[350px] shadow-[0_0_20px_rgba(212,175,55,0.05)]"
+        >
           <div className="absolute top-0 right-0 w-32 h-32 bg-[#D4AF37]/5 rounded-full blur-2xl pointer-events-none" />
 
           {/* SVG Double-Decker Yellow Bus Drawing */}
@@ -44,10 +48,10 @@ export default function LandingBusShowcase() {
               BU Double-Decker Yellow Fleet In-Service
             </span>
           </div>
-        </div>
+        </Reveal>
 
         {/* Details */}
-        <div className="flex flex-col gap-6 text-center lg:text-left">
+        <Reveal direction="right" delay={0.1} className="flex flex-col gap-6 text-center lg:text-left">
           <div>
             <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block mb-1">
               Insignia Showcase
@@ -58,17 +62,17 @@ export default function LandingBusShowcase() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 text-xs font-mono">
-            <div className="glass-panel p-4 rounded-xl border border-white/5">
+          <Stagger className="grid grid-cols-2 gap-4 text-xs font-mono" stagger={0.12}>
+            <StaggerItem className="glass-panel p-4 rounded-xl border border-white/5">
               <span className="text-slate-500 block">Fleet Capacity</span>
               <span className="font-bold text-white text-sm">60+ Students / Bus</span>
-            </div>
-            <div className="glass-panel p-4 rounded-xl border border-white/5">
+            </StaggerItem>
+            <StaggerItem className="glass-panel p-4 rounded-xl border border-white/5">
               <span className="text-slate-500 block">Active Status</span>
               <span className="font-bold text-emerald-400 text-sm">Real-Time Sync</span>
-            </div>
-          </div>
-        </div>
+            </StaggerItem>
+          </Stagger>
+        </Reveal>
       </div>
     </section>
   );
