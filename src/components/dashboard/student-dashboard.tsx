@@ -7,7 +7,8 @@ import { getRoutes } from "@/actions/routes";
 import { getNotifications } from "@/actions/notifications";
 import { updateUserBus } from "@/actions/users";
 import { signOut } from "next-auth/react";
-import StudentHeader from "./student/student-header";
+import { Compass, MessageSquare, Bell } from "lucide-react";
+import DashboardShell, { DashboardNavItem } from "./dashboard-shell";
 import StudentProfileSidebar from "./student/student-profile-sidebar";
 import StudentFleetList from "./student/student-fleet-list";
 import StudentAiChat from "./student/student-ai-chat";
@@ -147,24 +148,33 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
     );
   };
 
-  return (
-    <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col font-sans">
-      <StudentHeader user={user} onLogout={() => signOut({ callbackUrl: "/login" })} />
+  const navItems: DashboardNavItem[] = [
+    { id: "track", label: "Live Map Tracker", icon: Compass },
+    { id: "ai-chat", label: "AI Chat Assistant", icon: MessageSquare },
+    { id: "notifications", label: "Notifications", icon: Bell, badge: notifications.length },
+  ];
 
-      <div className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <StudentProfileSidebar
-          user={user}
-          assignedBus={assignedBus}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          notificationsCount={notifications.length}
-        />
+  return (
+    <DashboardShell
+      user={{
+        name: user.name,
+        subtitle: [user.studentId, user.department].filter(Boolean).join(" • ") || "Student",
+      }}
+      roleLabel="Student"
+      title="Student Console"
+      navItems={navItems}
+      activeId={activeTab}
+      onNavigate={(id) => setActiveTab(id as typeof activeTab)}
+      onLogout={() => signOut({ callbackUrl: "/login" })}
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <StudentProfileSidebar user={user} assignedBus={assignedBus} />
 
         <div className="lg:col-span-3 flex flex-col gap-6">
           {activeTab === "track" && (
             <div className="flex flex-col gap-6 flex-1">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-2 flex flex-col gap-6">
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <div className="xl:col-span-2 flex flex-col gap-6">
                   <BusMap
                     buses={buses}
                     selectedBusNumber={selectedBusNumber}
@@ -211,6 +221,6 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
           )}
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }
