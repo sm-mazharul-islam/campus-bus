@@ -17,6 +17,17 @@
   --foreground: #f1f5f9;
   --card-bg: rgba(18, 24, 36, 0.7);
   --border-color: rgba(212, 175, 55, 0.15); /* Gold outline */
+
+  /* Dashboard shell tokens (dark) */
+  --app-bg-start: #0f172a;
+  --app-bg-end: #070a13;
+  --sidebar-bg: rgba(10, 14, 24, 0.94);
+  --topbar-bg: rgba(10, 14, 24, 0.88);
+  --nav-hover: rgba(255, 255, 255, 0.06);
+  --nav-active-bg: #003087;
+  --nav-active-text: #ffffff;
+  --heading: #f8fafc;
+  --muted: #94a3b8;
   color-scheme: dark;
 }
 
@@ -34,6 +45,17 @@
   --foreground: #0f172a;
   --card-bg: rgba(255, 255, 255, 0.9);
   --border-color: rgba(0, 48, 135, 0.12); /* Navy outline */
+
+  /* Dashboard shell tokens (light) */
+  --app-bg-start: #f8fafc;
+  --app-bg-end: #e2e8f0;
+  --sidebar-bg: rgba(255, 255, 255, 0.96);
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+  --nav-hover: rgba(0, 48, 135, 0.07);
+  --nav-active-bg: #003087;
+  --nav-active-text: #ffffff;
+  --heading: #0f172a;
+  --muted: #64748b;
   color-scheme: light;
 }
 
@@ -47,13 +69,68 @@
 }
 
 body {
-  background: radial-gradient(circle at top, #0f172a 0%, #070a13 100%);
+  background: radial-gradient(circle at top, var(--app-bg-start) 0%, var(--app-bg-end) 100%);
   color: var(--foreground);
   font-family: var(--font-geist-sans), sans-serif;
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ==============================================================================
+   DASHBOARD SHELL — theme-aware responsive layout primitives
+   These tokens switch automatically with [data-theme] so the admin, student
+   and driver consoles stay readable in both light and dark mode.
+   ============================================================================== */
+.dash-root {
+  color: var(--foreground);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dash-sidebar {
+  background: var(--sidebar-bg);
+  backdrop-filter: blur(18px);
+  border-color: var(--border-color);
+  box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+.dash-topbar {
+  background: var(--topbar-bg);
+  backdrop-filter: blur(18px);
+  border-color: var(--border-color);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.dash-border {
+  border-color: var(--border-color);
+}
+
+.dash-heading {
+  color: var(--heading);
+}
+
+.dash-muted {
+  color: var(--muted);
+}
+
+.dash-nav-item {
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+
+.dash-nav-item:hover {
+  background: var(--nav-hover);
+  color: var(--heading);
+}
+
+.dash-nav-item-active,
+.dash-nav-item-active:hover {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 10px 25px -12px rgba(0, 48, 135, 0.9);
 }
 
 /* Glassmorphism custom classes */
