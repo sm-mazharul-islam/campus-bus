@@ -1,19 +1,20 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import BusMap from "../map/bus-map";
 import { getBuses } from "@/actions/buses";
 import { getRoutes } from "@/actions/routes";
 import { getNotifications } from "@/actions/notifications";
 import { updateUserBus } from "@/actions/users";
 import { signOut } from "next-auth/react";
-import { Compass, MessageSquare, Bell } from "lucide-react";
+import { Compass, MessageSquare, Bell, LayoutDashboard } from "lucide-react";
 import DashboardShell, { DashboardNavItem } from "./dashboard-shell";
 import StudentProfileSidebar from "./student/student-profile-sidebar";
+import StudentOverview from "./student/student-overview";
 import StudentFleetList from "./student/student-fleet-list";
+import StudentRoutePassFinder from "./student/student-route-pass-finder";
 import StudentAiChat from "./student/student-ai-chat";
 import StudentNotificationsTab from "./student/student-notifications-tab";
-import StudentRoutePassFinder from "./student/student-route-pass-finder";
+import BusMap from "@/components/map/bus-map";
 
 interface StudentDashboardProps {
   user: {
@@ -29,7 +30,9 @@ interface StudentDashboardProps {
 }
 
 export default function StudentDashboard({ user }: StudentDashboardProps) {
-  const [activeTab, setActiveTab] = useState<"track" | "ai-chat" | "notifications">("track");
+  const [activeTab, setActiveTab] = useState<"overview" | "track" | "ai-chat" | "notifications">(
+    "overview"
+  );
   const [buses, setBuses] = useState<any[]>([]);
   const [routes, setRoutes] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -148,11 +151,18 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
     );
   };
 
+  const activeBusCount = buses.filter((bus) => bus.status === "ACTIVE").length;
+
   const navItems: DashboardNavItem[] = [
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "track", label: "Live Map Tracker", icon: Compass },
     { id: "ai-chat", label: "AI Chat Assistant", icon: MessageSquare },
     { id: "notifications", label: "Notifications", icon: Bell, badge: notifications.length },
   ];
+
+  const handleNavigate = (id: string) => {
+    setActiveTab(id as typeof activeTab);
+  };
 
   return (
     <DashboardShell
@@ -164,63 +174,83 @@ export default function StudentDashboard({ user }: StudentDashboardProps) {
       title="Student Console"
       navItems={navItems}
       activeId={activeTab}
-      onNavigate={(id) => setActiveTab(id as typeof activeTab)}
+      onNavigate={handleNavigate}
       onLogout={() => signOut({ callbackUrl: "/login" })}
+      fill={activeTab === "overview"}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <StudentProfileSidebar user={user} assignedBus={assignedBus} />
+      {activeTab === "overview" ? (
+        <StudentOverview
+          buses={buses}
+          routes={routes}
+          assignedBus={assignedBus}
+          selectedBusNumber={selectedBusNumber}
+          setSelectedBusNumber={setSelectedBusNumber}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          favorites={favorites}
+          toggleFavorite={toggleFavorite}
+          onApplyBus={handleApplyBus}
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <StudentProfileSidebar
+            user={user}
+            assignedBus={assignedBus}
+            activeBuses={activeBusCount}
+            totalRoutes={routes.length}
+          />
 
-        <div className="lg:col-span-3 flex flex-col gap-6">
-          {activeTab === "track" && (
-            <div className="flex flex-col gap-6 flex-1">
-              <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                <div className="xl:col-span-2 flex flex-col gap-6">
-                  <BusMap
+          <div className="lg:col-span-3 flex flex-col gap-6">
+            {activeTab === "track" && (
+              <div className="flex flex-col gap-6">
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                  <div className="xl:col-span-2 flex flex-col gap-6">
+                    <BusMap
+                      buses={buses}
+                      selectedBusNumber={selectedBusNumber}
+                      routes={routes}
+                      onApplyBus={handleApplyBus}
+                      currentAssignedBus={assignedBus}
+                    />
+                  </div>
+
+                  <StudentFleetList
                     buses={buses}
-                    selectedBusNumber={selectedBusNumber}
                     routes={routes}
-                    onApplyBus={handleApplyBus}
-                    currentAssignedBus={assignedBus}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    selectedBusNumber={selectedBusNumber}
+                    setSelectedBusNumber={setSelectedBusNumber}
+                    favorites={favorites}
+                    toggleFavorite={toggleFavorite}
                   />
                 </div>
 
-                <StudentFleetList
-                  buses={buses}
+                <StudentRoutePassFinder
                   routes={routes}
-                  searchQuery={searchQuery}
-                  setSearchQuery={setSearchQuery}
-                  selectedBusNumber={selectedBusNumber}
-                  setSelectedBusNumber={setSelectedBusNumber}
-                  favorites={favorites}
-                  toggleFavorite={toggleFavorite}
+                  buses={buses}
+                  assignedBus={assignedBus}
+                  onApplyBus={handleApplyBus}
                 />
               </div>
+            )}
 
-              {/* Dedicated Campus Route and Pass Finder below the map */}
-              <StudentRoutePassFinder
-                routes={routes}
-                buses={buses}
-                assignedBus={assignedBus}
-                onApplyBus={handleApplyBus}
+            {activeTab === "ai-chat" && (
+              <StudentAiChat
+                chatMessages={chatMessages}
+                currentInput={currentInput}
+                setCurrentInput={setCurrentInput}
+                isChatLoading={isChatLoading}
+                onSendChat={handleSendChat}
               />
-            </div>
-          )}
+            )}
 
-          {activeTab === "ai-chat" && (
-            <StudentAiChat
-              chatMessages={chatMessages}
-              currentInput={currentInput}
-              setCurrentInput={setCurrentInput}
-              isChatLoading={isChatLoading}
-              onSendChat={handleSendChat}
-            />
-          )}
-
-          {activeTab === "notifications" && (
-            <StudentNotificationsTab notifications={notifications} />
-          )}
+            {activeTab === "notifications" && (
+              <StudentNotificationsTab notifications={notifications} />
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </DashboardShell>
   );
 }
