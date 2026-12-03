@@ -3,12 +3,13 @@
 import React from "react";
 import Link from "next/link";
 import { Users, Bus, ShieldCheck, ArrowRight } from "lucide-react";
+import { Reveal, Stagger, StaggerItem } from "./motion";
 
 export default function LandingPersonas() {
   return (
-    <section className="py-24 border-b border-white/5 bg-slate-950/20 relative">
+    <section id="roles" className="py-24 border-b border-white/5 bg-slate-950/20 relative">
       <div className="max-w-7xl w-full mx-auto px-6 text-center flex flex-col gap-12">
-        <div>
+        <Reveal>
           <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block mb-1">
             Developer Playground
           </span>
@@ -16,11 +17,11 @@ export default function LandingPersonas() {
           <p className="text-xs md:text-sm text-slate-400 max-w-xl mx-auto mt-2">
             Select one of our preset quick-access profiles below to instantly test different dashboards in one click!
           </p>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-8" stagger={0.14}>
           {/* Student Flip-Card */}
-          <div className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
+          <StaggerItem className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
             <div className="flex flex-col items-center gap-3">
               <div className="w-14 h-14 bg-blue-500/10 border border-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 transition-all duration-300 group-hover:scale-110 shadow-lg">
                 <Users className="h-6 w-6" />
@@ -41,10 +42,10 @@ export default function LandingPersonas() {
               <span>Login Student Panel</span>
               <ArrowRight className="h-4 w-4 text-[#D4AF37]" />
             </Link>
-          </div>
+          </StaggerItem>
 
           {/* Driver Flip-Card */}
-          <div className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-amber-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
+          <StaggerItem className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-amber-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
             <div className="flex flex-col items-center gap-3">
               <div className="w-14 h-14 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center justify-center text-amber-400 transition-all duration-300 group-hover:scale-110 shadow-lg">
                 <Bus className="h-6 w-6" />
@@ -81,10 +82,10 @@ export default function LandingPersonas() {
                 <ArrowRight className="h-3.5 w-3.5 text-emerald-400" />
               </Link>
             </div>
-          </div>
+          </StaggerItem>
 
           {/* Admin Flip-Card */}
-          <div className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-purple-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
+          <StaggerItem className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-purple-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
             <div className="flex flex-col items-center gap-3">
               <div className="w-14 h-14 bg-purple-500/10 border border-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 transition-all duration-300 group-hover:scale-110 shadow-lg">
                 <ShieldCheck className="h-6 w-6" />
@@ -105,8 +106,8 @@ export default function LandingPersonas() {
               <span>Login Admin Panel</span>
               <ArrowRight className="h-4 w-4 text-[#D4AF37]" />
             </Link>
-          </div>
-        </div>
+          </StaggerItem>
+        </Stagger>
       </div>
     </section>
   );
