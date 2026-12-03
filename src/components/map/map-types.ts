@@ -41,6 +41,7 @@ export interface LeafletMapInnerProps {
   newStops?: Array<{ name: string; lat: number; lng: number; order?: number }>;
   onApplyBus?: (busNumber: string) => Promise<{ success?: boolean; error?: string }>;
   currentAssignedBus?: string | null;
+  fill?: boolean;
 }
 
 // 100% Free Spherical Haversine Distance Calculator (km)
