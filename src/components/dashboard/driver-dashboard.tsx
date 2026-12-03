@@ -1,15 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Gauge, Smartphone, Layers } from "lucide-react";
+import { Gauge, Smartphone, Layers, Radio, ShieldAlert } from "lucide-react";
 import { getBuses, triggerEmergencySos, withdrawEmergencySos } from "@/actions/buses";
 import type { BusTrackingData } from "@/lib/buses-mock";
 import { getRoutes } from "@/actions/routes";
-import { createNotification } from "@/actions/notifications";
 import { signOut } from "next-auth/react";
 import BusMap from "../map/bus-map";
 import GoogleMapsLocationPreview from "./google-maps-location-preview";
-import DriverHeader from "./driver/driver-header";
+import DashboardShell, { DashboardNavItem } from "./dashboard-shell";
 import DriverMasterGpsBanner from "./driver/driver-master-gps-banner";
 import DriverDeviceGpsPanel from "./driver/driver-device-gps-panel";
 import DriverSteeringWheel from "./driver/driver-steering-wheel";
@@ -29,6 +28,7 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
   const [routes, setRoutes] = useState<any[]>([]);
   const [myBus, setMyBus] = useState<BusTrackingData | null>(null);
   const [myRoute, setMyRoute] = useState<any | null>(null);
+  const [activeSection, setActiveSection] = useState("console");
 
   const gps = useDriverGps(user, myBus, setMyBus, myRoute);
 
@@ -98,33 +98,74 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
 
   const activeBusNum = myBus?.busNumber || user.busNumber || "Bus 12";
 
-  return (
-    <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col font-sans">
-      <DriverHeader user={user} onLogout={() => signOut({ callbackUrl: "/login" })} />
+  const navItems: DashboardNavItem[] = [
+    { id: "console", label: "Command Center", icon: Radio },
+    { id: "simulator", label: "Route Simulator", icon: Gauge },
+    { id: "device", label: "Device GPS", icon: Smartphone },
+    { id: "fleet", label: "Fleet Radar", icon: Layers },
+    { id: "sos", label: "Emergency SOS", icon: ShieldAlert },
+  ];
 
-      <div className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6">
-        <DriverMasterGpsBanner
-          busNumber={activeBusNum}
-          isSharingLiveGPS={gps.isSharingLiveGPS}
-          totalUpdatesSent={gps.totalUpdatesSent}
-          lastBroadcastTime={gps.lastBroadcastTime}
-          currentSpeed={gps.currentSpeed}
-          assignedRouteName={myRoute?.name}
-          activeStationName={gps.currentStop?.name}
-          activeStationCoords={gps.currentStop ? { lat: gps.currentStop.lat, lng: gps.currentStop.lng } : null}
-          sessionKilometers={gps.sessionKilometers}
-          sessionHours={gps.sessionHours}
-          onToggleSharing={gps.handleToggleSharing}
-        />
+  const handleNavigate = (id: string) => {
+    setActiveSection(id);
+    if (id === "simulator") gps.setTrackingMode("simulator");
+    if (id === "device") gps.setTrackingMode("device_gps");
+
+    const sectionMap: Record<string, string> = {
+      console: "driver-console",
+      simulator: "driver-simulator",
+      device: "driver-device",
+      fleet: "driver-fleet",
+      sos: "driver-sos",
+    };
+    window.setTimeout(() => {
+      document.getElementById(sectionMap[id])?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  };
+
+  return (
+    <DashboardShell
+      user={{
+        name: user.name,
+        subtitle: `${user.studentId || "D-AUTH"} • ${user.busNumber || "Assigned Fleet"}`,
+      }}
+      roleLabel="Driver"
+      title="Driver Console"
+      navItems={navItems}
+      activeId={activeSection}
+      onNavigate={handleNavigate}
+      onLogout={() => signOut({ callbackUrl: "/login" })}
+    >
+      <div className="flex flex-col gap-6">
+        <div id="driver-console" className="scroll-mt-24">
+          <DriverMasterGpsBanner
+            busNumber={activeBusNum}
+            isSharingLiveGPS={gps.isSharingLiveGPS}
+            totalUpdatesSent={gps.totalUpdatesSent}
+            lastBroadcastTime={gps.lastBroadcastTime}
+            currentSpeed={gps.currentSpeed}
+            assignedRouteName={myRoute?.name}
+            activeStationName={gps.currentStop?.name}
+            activeStationCoords={gps.currentStop ? { lat: gps.currentStop.lat, lng: gps.currentStop.lng } : null}
+            sessionKilometers={gps.sessionKilometers}
+            sessionHours={gps.sessionHours}
+            onToggleSharing={gps.handleToggleSharing}
+          />
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 flex flex-col gap-6">
-            <div className="glass-panel p-2 rounded-2xl border border-white/5 flex gap-2">
+            <div className="glass-panel p-2 rounded-2xl border border-white/5 flex flex-col sm:flex-row gap-2">
               <button
                 type="button"
-                onClick={() => gps.setTrackingMode("simulator")}
+                onClick={() => {
+                  gps.setTrackingMode("simulator");
+                  setActiveSection("simulator");
+                }}
                 className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  gps.trackingMode === "simulator" ? "bg-[#003087] text-white border border-[#D4AF37]/35 shadow-md" : "text-slate-400 hover:text-white"
+                  gps.trackingMode === "simulator"
+                    ? "bg-[#003087] text-white border border-[#D4AF37]/35 shadow-md"
+                    : "dash-muted hover:text-[#D4AF37]"
                 }`}
               >
                 <Gauge className="h-4 w-4 text-[#D4AF37]" />
@@ -133,9 +174,14 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
 
               <button
                 type="button"
-                onClick={() => gps.setTrackingMode("device_gps")}
+                onClick={() => {
+                  gps.setTrackingMode("device_gps");
+                  setActiveSection("device");
+                }}
                 className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  gps.trackingMode === "device_gps" ? "bg-[#003087] text-white border border-[#D4AF37]/35 shadow-md" : "text-slate-400 hover:text-white"
+                  gps.trackingMode === "device_gps"
+                    ? "bg-[#003087] text-white border border-[#D4AF37]/35 shadow-md"
+                    : "dash-muted hover:text-[#D4AF37]"
                 }`}
               >
                 <Smartphone className="h-4 w-4 text-[#D4AF37]" />
@@ -144,34 +190,38 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
             </div>
 
             {gps.trackingMode === "device_gps" && (
-              <DriverDeviceGpsPanel
-                busNumber={activeBusNum}
-                driverName={user.name}
-                currentLat={myBus?.currentLat || 22.8025}
-                currentLng={myBus?.currentLng || 90.3522}
-                deviceGpsAccuracy={gps.deviceGpsAccuracy}
-                deviceGpsError={gps.deviceGpsError}
-              />
+              <div id="driver-device" className="scroll-mt-24">
+                <DriverDeviceGpsPanel
+                  busNumber={activeBusNum}
+                  driverName={user.name}
+                  currentLat={myBus?.currentLat || 22.8025}
+                  currentLng={myBus?.currentLng || 90.3522}
+                  deviceGpsAccuracy={gps.deviceGpsAccuracy}
+                  deviceGpsError={gps.deviceGpsError}
+                />
+              </div>
             )}
 
             {gps.trackingMode === "simulator" && (
-              <DriverSteeringWheel
-                steeringAngle={gps.steeringAngle}
-                onSteer={(dir) => gps.setSteeringAngle((p: number) => Math.min(Math.max(p + (dir === "left" ? -15 : 15), -90), 90))}
-                myRoute={myRoute}
-                myBus={myBus}
-                currentStopIndex={gps.currentStopIndex}
-                speedMultiplier={gps.speedMultiplier}
-                setSpeedMultiplier={gps.setSpeedMultiplier}
-                onAdvanceStop={gps.handleAdvanceStop}
-                onResetTerminus={gps.handleResetTerminus}
-                currentSpeed={gps.currentSpeed}
-              />
+              <div id="driver-simulator" className="scroll-mt-24">
+                <DriverSteeringWheel
+                  steeringAngle={gps.steeringAngle}
+                  onSteer={(dir) => gps.setSteeringAngle((p: number) => Math.min(Math.max(p + (dir === "left" ? -15 : 15), -90), 90))}
+                  myRoute={myRoute}
+                  myBus={myBus}
+                  currentStopIndex={gps.currentStopIndex}
+                  speedMultiplier={gps.speedMultiplier}
+                  setSpeedMultiplier={gps.setSpeedMultiplier}
+                  onAdvanceStop={gps.handleAdvanceStop}
+                  onResetTerminus={gps.handleResetTerminus}
+                  currentSpeed={gps.currentSpeed}
+                />
+              </div>
             )}
 
-            <div className="flex flex-col gap-2">
+            <div id="driver-fleet" className="scroll-mt-24 flex flex-col gap-2">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <span className="text-xs font-bold dash-heading flex items-center gap-1.5">
                   <Layers className="h-4 w-4 text-[#D4AF37]" />
                   <span>Real-Time Fleet Radar (All 3 Campus Buses)</span>
                 </span>
@@ -188,10 +238,12 @@ export default function DriverDashboard({ user }: DriverDashboardProps) {
               currentLng={myBus?.currentLng || 90.3522}
               onApplyLocation={async (lat, lng) => gps.publishLocationUpdate(lat, lng, 0)}
             />
-            <DriverSosPanel myBus={myBus} onSOSAlert={handleSOSAlert} onWithdrawSOS={handleWithdrawSOS} />
+            <div id="driver-sos" className="scroll-mt-24">
+              <DriverSosPanel myBus={myBus} onSOSAlert={handleSOSAlert} onWithdrawSOS={handleWithdrawSOS} />
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }
