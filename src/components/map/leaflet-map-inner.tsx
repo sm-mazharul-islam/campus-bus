@@ -22,6 +22,7 @@ export default function LeafletMapInner({
   newStops = [],
   onApplyBus,
   currentAssignedBus,
+  fill = false,
 }: LeafletMapInnerProps) {
   const [activeRouteFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -144,7 +145,13 @@ export default function LeafletMapInner({
   }, [interactive, onAddStop, newStops]);
 
   return (
-    <div className="relative w-full h-[520px] md:h-[600px] glass-panel rounded-3xl overflow-hidden gold-border-glow border border-[#D4AF37]/35 flex flex-col shadow-2xl">
+    <div
+      className={`relative w-full glass-panel rounded-3xl overflow-hidden gold-border-glow border border-[#D4AF37]/35 flex flex-col shadow-2xl ${
+        fill
+          ? "h-[520px] md:h-[600px] xl:h-full xl:min-h-0"
+          : "h-[520px] md:h-[600px]"
+      }`}
+    >
       <MapCockpitHeader
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -164,7 +171,7 @@ export default function LeafletMapInner({
         nearestStop={engine.nearestStop}
         onUseNearestAsPickup={(s) => { setPickupStop(s); setIsPlannerOpen(true); }}
       />
-      <div className="relative flex-1 w-full h-full bg-[#060912]">
+      <div className="relative flex-1 w-full min-h-0 bg-[#060912]">
         <div ref={engine.mapContainerRef} className="w-full h-full" />
         <MapTripPlanner
           isPlannerOpen={isPlannerOpen}
