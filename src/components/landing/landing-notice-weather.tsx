@@ -2,14 +2,15 @@
 
 import React from "react";
 import { CloudSun, ShieldAlert, BookOpen } from "lucide-react";
+import { Reveal } from "./motion";
 
 export default function LandingNoticeWeather() {
   return (
     <>
       {/* SECTION 9 — WEATHER BANNER */}
-      <section className="py-24 bg-slate-950/40 relative border-b border-white/5">
+      <section id="notices" className="py-24 bg-slate-950/40 relative border-b border-white/5">
         <div className="max-w-7xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="glass-panel-gold p-6 rounded-2xl border border-[#D4AF37]/35 flex flex-col gap-4 relative overflow-hidden">
+          <Reveal direction="left" className="glass-panel-gold p-6 rounded-2xl border border-[#D4AF37]/35 flex flex-col gap-4 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-24 h-24 bg-[#D4AF37]/5 rounded-full blur-2xl pointer-events-none" />
             <div className="flex items-start gap-4">
               <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[#D4AF37]">
@@ -25,9 +26,9 @@ export default function LandingNoticeWeather() {
                 </p>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="flex flex-col gap-5 text-center lg:text-left">
+          <Reveal direction="right" delay={0.12} className="flex flex-col gap-5 text-center lg:text-left">
             <div>
               <span className="text-xs uppercase tracking-widest text-red-500 font-bold block mb-1">
                 Safety Measures
@@ -44,22 +45,22 @@ export default function LandingNoticeWeather() {
                 SOS triggers broadcast global warnings in one-click.
               </span>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* SECTION 10 — REGISTRAR NOTICE BULLETIN */}
       <section className="py-24 bg-slate-950/20 relative">
         <div className="max-w-3xl w-full mx-auto px-6 text-center flex flex-col gap-8">
-          <div className="flex flex-col items-center gap-2">
-            <BookOpen className="h-8 w-8 text-[#D4AF37]" />
+          <Reveal className="flex flex-col items-center gap-2">
+            <BookOpen className="h-8 w-8 text-[#D4AF37] animate-float" />
             <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block">
               Academic Bulletin
             </span>
             <h2 className="text-3xl font-extrabold text-white">Transport Section Notice Board</h2>
-          </div>
+          </Reveal>
 
-          <div className="glass-panel p-6 rounded-2xl border border-white/5 text-left flex flex-col gap-4 relative overflow-hidden">
+          <Reveal direction="scale" delay={0.1} className="glass-panel p-6 rounded-2xl border border-white/5 text-left flex flex-col gap-4 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-[#003087]/5 rounded-full blur-2xl pointer-events-none" />
             <div className="flex justify-between items-center text-xs text-[#D4AF37] font-mono border-b border-white/5 pb-2">
               <span>NOTICE #BU-T-2026-90</span>
@@ -72,7 +73,7 @@ export default function LandingNoticeWeather() {
             <span className="text-[10px] text-slate-500 font-mono mt-2 block">
               Issued by: Transport Section Office, Bangladesh University (https://bu.edu.bd/)
             </span>
-          </div>
+          </Reveal>
         </div>
       </section>
     </>
