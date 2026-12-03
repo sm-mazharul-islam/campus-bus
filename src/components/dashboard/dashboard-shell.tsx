@@ -22,6 +22,7 @@ interface DashboardShellProps {
   onNavigate: (id: string) => void;
   onLogout: () => void;
   title?: string;
+  fill?: boolean;
   children: React.ReactNode;
 }
 
@@ -33,6 +34,7 @@ export default function DashboardShell({
   onNavigate,
   onLogout,
   title,
+  fill = false,
   children,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -56,7 +58,11 @@ export default function DashboardShell({
   };
 
   return (
-    <div className="dash-root min-h-screen w-full flex font-sans">
+    <div
+      className={`dash-root w-full flex font-sans ${
+        fill ? "min-h-screen xl:h-screen xl:overflow-hidden" : "min-h-screen"
+      }`}
+    >
       {sidebarOpen && (
         <button
           type="button"
@@ -142,8 +148,8 @@ export default function DashboardShell({
         </div>
       </aside>
 
-      <div className="flex-1 min-w-0 flex flex-col lg:pl-72">
-        <header className="dash-topbar sticky top-0 z-30 border-b h-16 px-4 md:px-6 flex items-center justify-between gap-3">
+      <div className="flex-1 min-w-0 flex flex-col lg:pl-72 xl:min-h-0">
+        <header className="dash-topbar sticky top-0 z-30 border-b h-16 px-4 md:px-6 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -183,7 +189,15 @@ export default function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-7xl mx-auto p-4 md:p-6">{children}</main>
+        <main
+          className={`flex-1 w-full mx-auto p-4 md:p-6 ${
+            fill
+              ? "max-w-[1600px] xl:min-h-0 xl:overflow-hidden"
+              : "max-w-7xl"
+          }`}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );
