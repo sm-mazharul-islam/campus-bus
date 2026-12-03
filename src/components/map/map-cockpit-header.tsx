@@ -32,7 +32,7 @@ export default function MapCockpitHeader({
   setActiveTileKey,
 }: MapCockpitHeaderProps) {
   return (
-    <div className="map-cockpit-header p-3 bg-slate-950/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5 z-30 transition-colors duration-300">
+    <div className="map-cockpit-header p-3 bg-slate-950/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5 z-30 transition-colors duration-300 shrink-0">
       <div className="flex items-center gap-2.5">
         <div className="bg-[#003087] p-2 rounded-xl border border-[#D4AF37]/45 shadow-[0_0_12px_rgba(212,175,55,0.25)]">
           <Compass className="h-5 w-5 text-[#D4AF37] animate-spin-slow" />
