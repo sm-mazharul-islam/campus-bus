@@ -7,6 +7,7 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- 2. DROP TABLES (CLEAN SLATE IF RE-SEEDING)
+DROP TABLE IF EXISTS "DriverActivity" CASCADE;
 DROP TABLE IF EXISTS "BoardingRecord" CASCADE;
 DROP TABLE IF EXISTS "Notification" CASCADE;
 DROP TABLE IF EXISTS "Route" CASCADE;
@@ -46,6 +47,9 @@ CREATE TABLE "Bus" (
     "speedKmH" DOUBLE PRECISION DEFAULT 0 NOT NULL,
     "heading" DOUBLE PRECISION DEFAULT 0,
     "lastLocationUpdate" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    "emergencySosActive" BOOLEAN DEFAULT false NOT NULL,
+    "emergencyIssue" TEXT,
+    "emergencyReportedAt" TIMESTAMP WITH TIME ZONE,
     "updatedAt" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT "fk_bus_driver" FOREIGN KEY ("driverId") REFERENCES "User"("id") ON DELETE SET NULL
 );
@@ -76,6 +80,22 @@ CREATE TABLE "BoardingRecord" (
     "timestamp" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
+-- Table: DriverActivity (Trip telemetry used by the admin analytics dashboard)
+CREATE TABLE "DriverActivity" (
+    "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    "driverId" VARCHAR(100) NOT NULL,        -- User id or driver code
+    "driverName" VARCHAR(255) NOT NULL,
+    "busNumber" VARCHAR(50) NOT NULL,
+    "routeName" VARCHAR(255) NOT NULL,
+    "origin" VARCHAR(255) NOT NULL,
+    "destination" VARCHAR(255) NOT NULL,
+    "hoursDriven" DOUBLE PRECISION DEFAULT 0.0 NOT NULL,
+    "kilometers" DOUBLE PRECISION DEFAULT 0.0 NOT NULL,
+    "status" VARCHAR(50) DEFAULT 'ACTIVE' NOT NULL CHECK ("status" IN ('ACTIVE', 'COMPLETED', 'STANDBY')),
+    "lastActiveAt" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    "createdAt" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
 -- 4. PERFORMANCE & SPATIAL INDEXES
 CREATE INDEX "idx_user_email" ON "User"("email");
 CREATE INDEX "idx_user_studentid" ON "User"("studentId");
@@ -84,6 +104,8 @@ CREATE INDEX "idx_bus_telemetry" ON "Bus"("currentLat", "currentLng") WHERE "sta
 CREATE INDEX "idx_route_busid" ON "Route"("busId");
 CREATE INDEX "idx_boarding_timestamp" ON "BoardingRecord"("timestamp" DESC);
 CREATE INDEX "idx_notification_created" ON "Notification"("createdAt" DESC);
+CREATE INDEX "idx_driver_activity_driver" ON "DriverActivity"("driverId");
+CREATE INDEX "idx_driver_activity_status" ON "DriverActivity"("status");
 
 -- 5. INITIAL SEED DATA INSERTION
 
@@ -144,6 +166,13 @@ VALUES
     ('c0000000-0000-0000-0000-000000000003', '102030405060', 'Tareq Jamil', 'Bus 12'),
     ('c0000000-0000-0000-0000-000000000004', '203040506070', 'Rina Begum', 'Bus 12'),
     ('c0000000-0000-0000-0000-000000000005', '304050607080', 'Jamil Hossain', 'Bus 07');
+
+-- Seed Driver Activity Trip Telemetry
+INSERT INTO "DriverActivity" ("id", "driverId", "driverName", "busNumber", "routeName", "origin", "destination", "hoursDriven", "kilometers", "status")
+VALUES
+    ('da000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001', 'Abul Kalam', 'Bus 12', 'Nathullabad to University Campus', 'Nathullabad Bus Terminal', 'University Main Gate', 2.5, 18.4, 'ACTIVE'),
+    ('da000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000002', 'Mofizur Rahman', 'Bus 07', 'Rupatali to University Campus', 'Rupatali Terminal', 'University Main Gate', 1.8, 12.2, 'ACTIVE'),
+    ('da000000-0000-0000-0000-000000000003', 'd0000000-0000-0000-0000-000000000003', 'Solaiman Khan', 'Bus 99', 'Dhaka Test Route', 'Gulistan Terminal', 'Science Lab Crossing', 3.1, 21.7, 'COMPLETED');
 
 -- ==============================================================================
 -- End of Seed Script
