@@ -8,6 +8,7 @@ import {
   Navigation,
   ChevronDown,
 } from "lucide-react";
+import { Reveal, Stagger, StaggerItem } from "./motion";
 
 export default function LandingTimetableFaq() {
   const [activeAccordion, setActiveAccordion] = useState<number | null>(null);
@@ -18,17 +19,19 @@ export default function LandingTimetableFaq() {
       <section className="py-24 border-b border-white/5 relative bg-slate-950/40">
         <div className="max-w-7xl w-full mx-auto px-6 flex flex-col gap-12">
           <div className="text-center lg:text-left flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div>
+            <Reveal direction="left">
               <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block mb-1">State-of-the-art MVP</span>
               <h2 className="text-3xl md:text-4xl font-extrabold text-white">Full-Stack Core Competencies</h2>
-            </div>
-            <p className="text-xs md:text-sm text-slate-400 max-w-md leading-relaxed">
-              Every detail is crafted with premium visual aesthetics, gold glows, responsive CSS keyframes, and local data integrity.
-            </p>
+            </Reveal>
+            <Reveal direction="right" delay={0.1}>
+              <p className="text-xs md:text-sm text-slate-400 max-w-md leading-relaxed">
+                Every detail is crafted with premium visual aesthetics, gold glows, responsive CSS keyframes, and local data integrity.
+              </p>
+            </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="glass-panel p-5 rounded-xl border border-white/5 flex flex-col gap-3 group hover:border-[#D4AF37]/30 transition-all duration-300">
+          <Stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" stagger={0.12}>
+            <StaggerItem className="glass-panel p-5 rounded-xl border border-white/5 flex flex-col gap-3 group hover:border-[#D4AF37]/30 transition-all duration-300 hover:-translate-y-1">
               <div className="p-3 bg-[#003087] border border-[#D4AF37]/20 rounded-xl w-fit text-[#D4AF37] group-hover:scale-105 transition-transform">
                 <Compass className="h-5 w-5" />
               </div>
@@ -36,9 +39,9 @@ export default function LandingTimetableFaq() {
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 Dynamically generates live satellite hyperlinks to match simulated telemetry sequences instantly.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="glass-panel p-5 rounded-xl border border-white/5 flex flex-col gap-3 group hover:border-[#D4AF37]/30 transition-all duration-300">
+            <StaggerItem className="glass-panel p-5 rounded-xl border border-white/5 flex flex-col gap-3 group hover:border-[#D4AF37]/30 transition-all duration-300 hover:-translate-y-1">
               <div className="p-3 bg-[#003087] border border-[#D4AF37]/20 rounded-xl w-fit text-[#D4AF37] group-hover:scale-105 transition-transform">
                 <MessageSquare className="h-5 w-5" />
               </div>
@@ -46,9 +49,9 @@ export default function LandingTimetableFaq() {
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 Localized schedule inspector parsing queries to answer coordinates, stops, and fleet status questions.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="glass-panel p-5 rounded-xl border border-white/5 flex flex-col gap-3 group hover:border-[#D4AF37]/30 transition-all duration-300">
+            <StaggerItem className="glass-panel p-5 rounded-xl border border-white/5 flex flex-col gap-3 group hover:border-[#D4AF37]/30 transition-all duration-300 hover:-translate-y-1">
               <div className="p-3 bg-[#003087] border border-[#D4AF37]/20 rounded-xl w-fit text-[#D4AF37] group-hover:scale-105 transition-transform">
                 <Activity className="h-5 w-5" />
               </div>
@@ -56,9 +59,9 @@ export default function LandingTimetableFaq() {
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 Aggregates active telemetry scan trends using Recharts line and bar graphs on the Admin panel.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="glass-panel p-5 rounded-xl border border-white/5 flex flex-col gap-3 group hover:border-[#D4AF37]/30 transition-all duration-300">
+            <StaggerItem className="glass-panel p-5 rounded-xl border border-white/5 flex flex-col gap-3 group hover:border-[#D4AF37]/30 transition-all duration-300 hover:-translate-y-1">
               <div className="p-3 bg-[#003087] border border-[#D4AF37]/20 rounded-xl w-fit text-[#D4AF37] group-hover:scale-105 transition-transform">
                 <Navigation className="h-5 w-5" />
               </div>
@@ -66,22 +69,22 @@ export default function LandingTimetableFaq() {
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 Click-based map stops designer mapping longitude bounds directly to schema tables seamlessly.
               </p>
-            </div>
-          </div>
+            </StaggerItem>
+          </Stagger>
         </div>
       </section>
 
       {/* SECTION 8 — ROUTE SCHEDULES ACCORDION */}
-      <section className="py-24 bg-slate-950/20 relative">
+      <section id="schedule" className="py-24 bg-slate-950/20 relative">
         <div className="max-w-3xl w-full mx-auto px-6 flex flex-col gap-10">
-          <div className="text-center">
+          <Reveal>
             <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block mb-1">Transit FAQ & Hours</span>
             <h2 className="text-3xl font-extrabold text-white">Route Schedules Accordion</h2>
             <p className="text-xs text-slate-400 mt-2">Timings, assigned drivers, and stops for primary pathways</p>
-          </div>
+          </Reveal>
 
-          <div className="flex flex-col gap-4">
-            <div className="glass-panel rounded-xl border border-white/5 overflow-hidden transition-all duration-300">
+          <Stagger className="flex flex-col gap-4" stagger={0.1}>
+            <StaggerItem className="glass-panel rounded-xl border border-white/5 overflow-hidden transition-all duration-300">
               <button
                 onClick={() => setActiveAccordion(activeAccordion === 0 ? null : 0)}
                 className="w-full p-5 flex items-center justify-between text-left focus:outline-none"
@@ -96,9 +99,9 @@ export default function LandingTimetableFaq() {
                   <p>📍 <strong>Stops:</strong> Nathullabad Terminus ➔ C&B Road Crossing ➔ Choumatha Circle ➔ Rupatali Junction ➔ BU Main Gate</p>
                 </div>
               )}
-            </div>
+            </StaggerItem>
 
-            <div className="glass-panel rounded-xl border border-white/5 overflow-hidden transition-all duration-300">
+            <StaggerItem className="glass-panel rounded-xl border border-white/5 overflow-hidden transition-all duration-300">
               <button
                 onClick={() => setActiveAccordion(activeAccordion === 1 ? null : 1)}
                 className="w-full p-5 flex items-center justify-between text-left focus:outline-none"
@@ -113,9 +116,9 @@ export default function LandingTimetableFaq() {
                   <p>📍 <strong>Stops:</strong> Rupatali Terminal ➔ Sagardi Bridge ➔ BU Main Gate</p>
                 </div>
               )}
-            </div>
+            </StaggerItem>
 
-            <div className="glass-panel rounded-xl border border-white/5 overflow-hidden transition-all duration-300">
+            <StaggerItem className="glass-panel rounded-xl border border-white/5 overflow-hidden transition-all duration-300">
               <button
                 onClick={() => setActiveAccordion(activeAccordion === 2 ? null : 2)}
                 className="w-full p-5 flex items-center justify-between text-left focus:outline-none"
@@ -128,8 +131,8 @@ export default function LandingTimetableFaq() {
                   All active coordinates can be clicked and opened directly on real-world Google Maps satellite overlays for testing!
                 </div>
               )}
-            </div>
-          </div>
+            </StaggerItem>
+          </Stagger>
         </div>
       </section>
     </>
