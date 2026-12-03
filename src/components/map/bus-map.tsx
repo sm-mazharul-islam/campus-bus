@@ -41,6 +41,7 @@ export interface BusMapProps {
   newStops?: Array<{ name: string; lat: number; lng: number; order?: number }>;
   onApplyBus?: (busNumber: string) => Promise<{ success?: boolean; error?: string }>;
   currentAssignedBus?: string | null;
+  fill?: boolean;
 }
 
 // Next.js dynamic import with ssr: false to safely load Leaflet client-side
