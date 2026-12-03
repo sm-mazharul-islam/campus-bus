@@ -22,6 +22,7 @@ export * from "./modules/users";
 export * from "./modules/auth";
 export * from "./modules/notifications";
 export * from "./modules/boarding";
+export * from "./modules/analytics";
 
 import { prisma, pool, checkDatabaseHealth } from "./db";
 import { busesService, busesRepository, busesController } from "./modules/buses";
@@ -30,6 +31,7 @@ import { usersService, usersRepository, usersController } from "./modules/users"
 import { authService, authRepository, authController } from "./modules/auth";
 import { notificationsService, notificationsRepository, notificationsController } from "./modules/notifications";
 import { boardingService, boardingRepository, boardingController } from "./modules/boarding";
+import { analyticsService, analyticsRepository, analyticsController } from "./modules/analytics";
 
 /**
  * Unified Backend Server Facade
@@ -47,6 +49,7 @@ export const backendServer = {
     auth: authController,
     notifications: notificationsController,
     boarding: boardingController,
+    analytics: analyticsController,
   },
   services: {
     buses: busesService,
@@ -55,6 +58,7 @@ export const backendServer = {
     auth: authService,
     notifications: notificationsService,
     boarding: boardingService,
+    analytics: analyticsService,
   },
   repositories: {
     buses: busesRepository,
@@ -63,6 +67,7 @@ export const backendServer = {
     auth: authRepository,
     notifications: notificationsRepository,
     boarding: boardingRepository,
+    analytics: analyticsRepository,
   },
 };
 
