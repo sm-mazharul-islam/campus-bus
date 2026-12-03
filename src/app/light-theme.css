@@ -141,6 +141,58 @@
   border-color: #fecaca !important;
 }
 
+/* ==============================================================================
+   DASHBOARD SURFACES — map hard-coded slate panels to light equivalents so the
+   admin / student / driver content cards never stay dark in light mode.
+   ============================================================================== */
+[data-theme="light"] [class*="bg-slate-950"]:not(.leaflet-container):not(.leaflet-container *) {
+  background-color: #f8fafc !important;
+}
+[data-theme="light"] [class*="bg-slate-900"]:not(.leaflet-container):not(.leaflet-container *) {
+  background-color: #ffffff !important;
+}
+[data-theme="light"] [class*="bg-slate-800"]:not(.leaflet-container):not(.leaflet-container *) {
+  background-color: #f1f5f9 !important;
+}
+[data-theme="light"] [class*="bg-slate-700"]:not(.leaflet-container):not(.leaflet-container *) {
+  background-color: #e2e8f0 !important;
+}
+
+/* Subtle tinted hover/active surfaces in light mode */
+[data-theme="light"] [class*="bg-white/5"]:not(.leaflet-container *),
+[data-theme="light"] [class*="bg-white/10"]:not(.leaflet-container *) {
+  background-color: rgba(0, 48, 135, 0.05) !important;
+}
+
+/* Slate borders and muted text levels */
+[data-theme="light"] [class*="border-slate-"]:not(.leaflet-container):not(.leaflet-container *) {
+  border-color: #cbd5e1 !important;
+}
+[data-theme="light"] [class*="text-slate-600"]:not(.leaflet-container *) { color: #475569 !important; }
+[data-theme="light"] [class*="text-slate-700"]:not(.leaflet-container *) { color: #334155 !important; }
+[data-theme="light"] [class*="text-slate-800"]:not(.leaflet-container *) { color: #1e293b !important; }
+
+/* Accent text tones that need deeper contrast on white cards */
+[data-theme="light"] [class*="text-emerald-300"]:not(.leaflet-container *) { color: #047857 !important; }
+[data-theme="light"] [class*="text-amber-300"]:not(.leaflet-container *) { color: #b45309 !important; }
+[data-theme="light"] [class*="text-red-300"]:not(.leaflet-container *) { color: #b91c1c !important; }
+[data-theme="light"] [class*="text-rose-300"]:not(.leaflet-container *) { color: #be123c !important; }
+[data-theme="light"] [class*="text-blue-200"]:not(.leaflet-container *),
+[data-theme="light"] [class*="text-blue-300"]:not(.leaflet-container *) { color: #1d4ed8 !important; }
+[data-theme="light"] [class*="text-sky-300"]:not(.leaflet-container *) { color: #0369a1 !important; }
+[data-theme="light"] [class*="text-purple-400"]:not(.leaflet-container *) { color: #7e22ce !important; }
+[data-theme="light"] [class*="text-emerald-400"]:not(.leaflet-container *) { color: #059669 !important; }
+[data-theme="light"] [class*="text-amber-400"]:not(.leaflet-container *) { color: #d97706 !important; }
+[data-theme="light"] [class*="text-red-400"]:not(.leaflet-container *) { color: #dc2626 !important; }
+[data-theme="light"] [class*="text-sky-400"]:not(.leaflet-container *) { color: #0284c7 !important; }
+
+/* Range inputs and option lists */
+[data-theme="light"] input[type="range"] { background-color: #e2e8f0 !important; }
+[data-theme="light"] option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
 /* Light Scrollbar */
 [data-theme="light"] ::-webkit-scrollbar-track { background: #f1f5f9; }
 [data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0, 48, 135, 0.25); }
