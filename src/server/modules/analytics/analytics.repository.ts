@@ -1,4 +1,10 @@
-import { prisma } from "@/server/db";
+import { query } from "@/lib/db";
+import { runAggregateOperations } from "@/services/sql/aggregate.sql";
+import { runSelectOperations } from "@/services/sql/select.sql";
+import { runJoinOperations } from "@/services/sql/joins.sql";
+import { runSubqueryOperations } from "@/services/sql/subquery.sql";
+import { runGroupByOperations } from "@/services/sql/group-by.sql";
+import { runHavingOperations } from "@/services/sql/having.sql";
 import type {
   ActiveFleetRow,
   AggregateByBusRow,
@@ -17,212 +23,144 @@ import type {
 
 /**
  * Read-only SQL Data Access Layer for the admin analytics/report endpoint.
- * Every query is static (no string interpolation), so identifiers are safe and
- * parameter binding is handled by Prisma where values are ever added.
+ * Powered directly by node-postgres (`pg`) Raw SQL queries via `@/lib/db` and
+ * the organized SQL modules under `src/services/sql/`.
  */
 export class AnalyticsRepository {
   // === 6. AGGREGATE FUNCTIONS ===
   async getAggregateSummary(): Promise<AggregateSummaryRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running COUNT/SUM/AVG/MIN/MAX aggregate report");
-    return prisma.$queryRaw<AggregateSummaryRow[]>`
-      SELECT
-          COUNT(*)::int                                                        AS "totalActivities",
-          COUNT(DISTINCT "driverId")::int                                      AS "uniqueDrivers",
-          COALESCE(ROUND(SUM("kilometers")::numeric, 2)::double precision, 0)  AS "totalKilometers",
-          COALESCE(ROUND(AVG("kilometers")::numeric, 2)::double precision, 0)  AS "avgKilometers",
-          COALESCE(ROUND(MIN("kilometers")::numeric, 2)::double precision, 0)  AS "minKilometers",
-          COALESCE(ROUND(MAX("kilometers")::numeric, 2)::double precision, 0)  AS "maxKilometers",
-          COALESCE(ROUND(SUM("hoursDriven")::numeric, 2)::double precision, 0) AS "totalHoursDriven"
-      FROM "DriverActivity"
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running COUNT/SUM/AVG/MIN/MAX aggregate report via pg");
+    const { driverSummary } = await runAggregateOperations();
+    return driverSummary ? [driverSummary as AggregateSummaryRow] : [];
   }
 
   async getAggregateByBus(): Promise<AggregateByBusRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running COUNT/SUM/AVG/MIN/MAX with GROUP BY + HAVING");
-    return prisma.$queryRaw<AggregateByBusRow[]>`
-      SELECT
-          "busNumber",
-          COUNT(*)::int                                                        AS "tripCount",
-          COALESCE(ROUND(SUM("kilometers")::numeric, 2)::double precision, 0)  AS "totalKilometers",
-          COALESCE(ROUND(AVG("kilometers")::numeric, 2)::double precision, 0)  AS "avgKilometers",
-          COALESCE(ROUND(MIN("kilometers")::numeric, 2)::double precision, 0)  AS "minKilometers",
-          COALESCE(ROUND(MAX("kilometers")::numeric, 2)::double precision, 0)  AS "maxKilometers",
-          COALESCE(ROUND(SUM("hoursDriven")::numeric, 2)::double precision, 0) AS "totalHoursDriven"
-      FROM "DriverActivity"
-      GROUP BY "busNumber"
-      HAVING COUNT(*) >= 1
-         AND SUM("kilometers") > 0
-      ORDER BY "totalKilometers" DESC, "busNumber" ASC
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running COUNT/SUM/AVG/MIN/MAX with GROUP BY + HAVING via pg");
+    const { busesWithPositiveTrips } = await runHavingOperations({ minTrips: 1, minKilometers: 0 });
+    const { perBusTripAggregates } = await runAggregateOperations();
+    const positiveSet = new Set(busesWithPositiveTrips.map((b) => String(b.busNumber)));
+    return (perBusTripAggregates as AggregateByBusRow[]).filter((row) => positiveSet.has(row.busNumber));
   }
 
   // === 5. SELECT ===
   async getActiveFleet(): Promise<ActiveFleetRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running filtered SELECT on active fleet");
-    return prisma.$queryRaw<ActiveFleetRow[]>`
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running filtered SELECT on active fleet via pg");
+    const result = await query<ActiveFleetRow>(
+      `
       SELECT "busNumber", "status", "capacity", "trackingStatus", "speedKmH"
       FROM "Bus"
-      WHERE "status" = 'ACTIVE'
+      WHERE "status" = $1
       ORDER BY "busNumber" ASC
-    `;
+      `,
+      ["ACTIVE"]
+    );
+    return result.rows;
+  }
+
+  async getBoardingHistoryPreview() {
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running SELECT on BoardingRecord via pg");
+    const { boardingHistory } = await runSelectOperations();
+    return boardingHistory;
   }
 
   // === 7. JOIN ===
   async getInnerJoinDriverBus(): Promise<DriverBusInnerJoinRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running INNER JOIN Bus -> User");
-    return prisma.$queryRaw<DriverBusInnerJoinRow[]>`
-      SELECT
-          b."busNumber",
-          b."status",
-          u."name"  AS "driverName",
-          u."email" AS "driverEmail"
-      FROM "Bus" b
-      INNER JOIN "User" u ON u."id" = b."driverId"
-      ORDER BY b."busNumber" ASC
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running INNER JOIN Bus -> User via pg");
+    const { inner } = await runJoinOperations();
+    return inner as DriverBusInnerJoinRow[];
   }
 
   async getLeftJoinBusRoute(): Promise<BusRouteLeftJoinRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running LEFT JOIN Bus -> Route");
-    return prisma.$queryRaw<BusRouteLeftJoinRow[]>`
-      SELECT
-          b."busNumber",
-          b."status",
-          r."name" AS "routeName"
-      FROM "Bus" b
-      LEFT JOIN "Route" r ON r."busId" = b."busNumber"
-      ORDER BY b."busNumber" ASC
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running LEFT JOIN Bus -> Route via pg");
+    const { left } = await runJoinOperations();
+    return left as BusRouteLeftJoinRow[];
   }
 
   async getRightJoinRouteBus(): Promise<RouteBusRightJoinRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running RIGHT JOIN Route -> Bus");
-    return prisma.$queryRaw<RouteBusRightJoinRow[]>`
-      SELECT
-          r."name" AS "routeName",
-          b."busNumber",
-          b."status"
-      FROM "Bus" b
-      RIGHT JOIN "Route" r ON b."busNumber" = r."busId"
-      ORDER BY r."name" ASC
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running RIGHT JOIN Route -> Bus via pg");
+    const { right } = await runJoinOperations();
+    return right as RouteBusRightJoinRow[];
   }
 
   async getFullJoinUserBus(): Promise<UserBusFullJoinRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running FULL JOIN User <-> Bus");
-    return prisma.$queryRaw<UserBusFullJoinRow[]>`
-      SELECT
-          b."busNumber",
-          b."status" AS "busStatus",
-          u."name"   AS "driverName",
-          u."role"   AS "driverRole"
-      FROM "Bus" b
-      FULL JOIN "User" u ON u."id" = b."driverId"
-      ORDER BY b."busNumber" ASC NULLS LAST, u."name" ASC NULLS LAST
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running FULL JOIN User <-> Bus via pg");
+    const { full } = await runJoinOperations();
+    return full as UserBusFullJoinRow[];
   }
 
   // === 9. GROUP BY ===
   async getBoardingGroupBy(): Promise<BoardingGroupRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running GROUP BY on BoardingRecord");
-    return prisma.$queryRaw<BoardingGroupRow[]>`
-      SELECT
-          "busNumber",
-          COUNT(*)::int                    AS "boardingCount",
-          COUNT(DISTINCT "studentId")::int AS "uniqueStudents",
-          MIN("timestamp")                 AS "firstBoarding",
-          MAX("timestamp")                 AS "lastBoarding"
-      FROM "BoardingRecord"
-      GROUP BY "busNumber"
-      ORDER BY "boardingCount" DESC, "busNumber" ASC
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running GROUP BY on BoardingRecord via pg");
+    const { boardingsByBus } = await runGroupByOperations();
+    return boardingsByBus as BoardingGroupRow[];
   }
 
   // === 10. HAVING ===
   async getBoardingHaving(): Promise<BoardingHavingRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running GROUP BY + HAVING on BoardingRecord");
-    return prisma.$queryRaw<BoardingHavingRow[]>`
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running GROUP BY + HAVING on BoardingRecord via pg");
+    const result = await query<BoardingHavingRow>(
+      `
       SELECT
-          "busNumber",
-          COUNT(*)::int AS "boardingCount"
+        "busNumber",
+        COUNT(*)::int AS "boardingCount"
       FROM "BoardingRecord"
       GROUP BY "busNumber"
-      HAVING COUNT(*) >= 1
+      HAVING COUNT(*) >= $1
       ORDER BY "boardingCount" DESC, "busNumber" ASC
-    `;
+      `,
+      [1]
+    );
+    return result.rows;
   }
 
   // === 8. SUB QUERY ===
   async getAboveAverageCapacityBuses(): Promise<BusCapacitySubqueryRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running WHERE subquery on fleet capacity");
-    return prisma.$queryRaw<BusCapacitySubqueryRow[]>`
-      SELECT "busNumber", "capacity", "status"
-      FROM "Bus"
-      WHERE "capacity" > (SELECT AVG("capacity") FROM "Bus")
-      ORDER BY "capacity" DESC
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running WHERE subquery on fleet capacity via pg");
+    const { aboveAverageCapacityBuses } = await runSubqueryOperations();
+    return aboveAverageCapacityBuses as BusCapacitySubqueryRow[];
   }
 
   async getPerBusCounts(): Promise<BusSubquerySelectRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running SELECT subqueries per bus");
-    return prisma.$queryRaw<BusSubquerySelectRow[]>`
-      SELECT
-          b."busNumber",
-          (
-              SELECT COUNT(*)::int
-              FROM "BoardingRecord" br
-              WHERE br."busNumber" = b."busNumber"
-          ) AS "boardingCount",
-          (
-              SELECT COUNT(*)::int
-              FROM "DriverActivity" da
-              WHERE da."busNumber" = b."busNumber"
-          ) AS "tripCount"
-      FROM "Bus" b
-      ORDER BY b."busNumber" ASC
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running SELECT subqueries per bus via pg");
+    const { perBusCounts } = await runSubqueryOperations();
+    return perBusCounts as BusSubquerySelectRow[];
   }
 
   async getDriversWithAssignedBus(): Promise<DriverExistsRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Running EXISTS subquery for assigned drivers");
-    return prisma.$queryRaw<DriverExistsRow[]>`
-      SELECT u."name", u."email", u."role"
-      FROM "User" u
-      WHERE u."role" = 'DRIVER'
-        AND EXISTS (
-            SELECT 1
-            FROM "Bus" b
-            WHERE b."driverId" = u."id"
-        )
-      ORDER BY u."name" ASC
-    `;
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Running EXISTS subquery for assigned drivers via pg");
+    const { driversWithAssignedBus } = await runSubqueryOperations();
+    return driversWithAssignedBus as DriverExistsRow[];
   }
 
   /**
-   * Snapshot table is created by prisma/sql_showcase.sql. If that script has not
-   * been applied yet, return an empty list instead of failing the whole report.
+   * Snapshot table is created by the setup SQL operation (CREATE TABLE IF NOT EXISTS).
+   * If not created yet, returns an empty array instead of failing the report.
    */
   async getSnapshots(): Promise<SnapshotRow[]> {
-    console.log("🗄️ [SQL DB: AnalyticsRepository] Reading showcase analytics snapshots");
+    console.log("🗄️ [SQL DB: AnalyticsRepository] Reading analytics snapshots via pg");
     try {
-      return await prisma.$queryRaw<SnapshotRow[]>`
+      const result = await query<SnapshotRow>(
+        `
         SELECT
-            "snapshotLabel",
-            "busNumber",
-            "totalBoardings",
-            "totalTrips",
-            "totalKilometers",
-            "averageHours",
-            "generatedAt"
+          "snapshotLabel",
+          "busNumber",
+          "totalBoardings",
+          "totalTrips",
+          "totalKilometers",
+          "averageHours",
+          "generatedAt"
         FROM "FleetAnalyticsSnapshot"
-        WHERE "snapshotLabel" LIKE 'SQLOP-%'
-           OR "snapshotLabel" LIKE 'SHOWCASE-%'
+        WHERE "snapshotLabel" LIKE $1
+           OR "snapshotLabel" LIKE $2
         ORDER BY "generatedAt" DESC
-      `;
+        `,
+        ["SQLOP-%", "SHOWCASE-%"]
+      );
+      return result.rows;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.warn(
-        "⚠️ [SQL DB: AnalyticsRepository] FleetAnalyticsSnapshot is not available yet. Run prisma/sql_showcase.sql to enable snapshot reporting:",
+        "⚠️ [SQL DB: AnalyticsRepository] FleetAnalyticsSnapshot is not available yet:",
         message
       );
       return [];
