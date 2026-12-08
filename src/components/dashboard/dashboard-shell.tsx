@@ -196,7 +196,9 @@ export default function DashboardShell({
               : "max-w-7xl"
           }`}
         >
-          {children}
+          <div key={activeId} className="animate-rise-in h-full">
+            {children}
+          </div>
         </main>
       </div>
     </div>
