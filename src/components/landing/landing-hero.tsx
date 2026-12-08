@@ -32,8 +32,11 @@ export default function LandingHero() {
         amount={0.15}
       >
         <StaggerItem className="inline-flex items-center gap-2.5 px-4 py-2 bg-[#D4AF37]/10 rounded-full border border-[#D4AF37]/30 animate-float">
-          <svg className="w-4 h-4 text-[#D4AF37] fill-current" viewBox="0 0 24 24">
-            <path d="M19 8c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm-3-2c-.6 0-1 .4-1 1s.4 1 1 1 1-.4 1-1-.4-1-1-1zm-6 2c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zM23 15c0 1.7-1.3 3-3 3h-1c-.6 0-1-.4-1-1s.4-1 1-1h1c.6 0 1-1.3 1-1v-2c0-.6-.4-1-1-1h-2c-.6 0-1 .4-1 1v2c0 .6.4 1 1 1h.5c.3 0 .5.2.5.5s-.2.5-.5.5H17c-.6 0-1-.4-1-1v-2.5c0-1.4-1.1-2.5-2.5-2.5h-5C8.1 11 7 12.1 7 13.5V16c0 .6-.4 1-1 1h.5c.3 0 .5.2.5.5s-.2.5-.5.5H5c-1.7 0-3-1.3-3-3v-7c0-1.7 1.3-3 3-3h15c1.7 0 3 1.3 3 3v7zM5 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm14 0c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+          <svg
+            className="w-4 h-4 text-[#D4AF37] fill-current"
+            viewBox="0 0 24 24"
+          >
+            <path d="M19 8c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm-3-2c-.6 0-1 .4-1 1s.4 1 1 1 1-.4 1-1-.4-1-1-1zm-6 2c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zM23 15c0 1.7-1.3 3-3 3h-1c-.6 0-1-.4-1-1s.4-1 1-1h1c.6 0 1-1.3 1-1v-2c0-.6-.4-1-1-1h-2c-.6 0-1 .4-1 1v2c0 .6.4 1 1 1h.5c.3 0 .5.2.5.5s-.2.5-.5.5H17c-.6 0-1-.4-1-1v-2.5c0-1.4-1.1-2.5-2.5-2.5h-5C8.1 11 7 12.1 7 13.5V16c0 .6-.4 1-1 1h.5c.3 0 .5.2.5.5s-.2.5-.5.5H5c-1.7 0-3-1.3-3-3v-7c0-1.7 1.3-3 3-3h15c1.7 0 3 1.3 3 3v7zM5 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm14 0c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
           </svg>
           <span className="text-[10px] uppercase tracking-widest font-black text-[#D4AF37] font-mono">
             Bangladesh University Transit Section
@@ -44,7 +47,7 @@ export default function LandingHero() {
           <h1 className="text-4xl md:text-6xl font-black tracking-tight text-white leading-tight">
             Seamless Campus Commutes <br />
             <span className="text-[#D4AF37] gold-glow relative inline-block">
-              For BU Yellow Buses
+              For BU Buses
               <span className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent rounded-full shadow-lg animate-pulse" />
             </span>
           </h1>
@@ -52,7 +55,9 @@ export default function LandingHero() {
 
         <StaggerItem>
           <p className="text-sm md:text-base text-slate-400 max-w-2xl leading-relaxed">
-            Locate Bangladesh University iconic yellow buses instantly on custom vector maps. Predict arrival sequences and verify live satellite coordinates directly on Google Maps.
+            Locate Bangladesh University iconic yellow buses instantly on custom
+            vector maps. Predict arrival sequences and verify live satellite
+            coordinates directly on Google Maps.
           </p>
         </StaggerItem>
 
