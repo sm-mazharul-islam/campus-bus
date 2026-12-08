@@ -17,22 +17,15 @@
   color: #0f172a !important;
 }
 
-/* Glass Panels & Containers in Light Mode */
-[data-theme="light"] .glass-panel:not(.leaflet-container):not(.leaflet-container *) {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(20px) !important;
-  border-color: rgba(0, 48, 135, 0.14) !important;
-  box-shadow: 0 10px 30px -5px rgba(0, 48, 135, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04) !important;
+/* Landing page surfaces (theme-aware) */
+[data-theme="light"] .landing-root {
+  background: #f8fafc !important;
   color: #0f172a !important;
 }
-
-[data-theme="light"] .glass-panel-gold:not(.leaflet-container):not(.leaflet-container *) {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(20px) !important;
-  border-color: rgba(212, 175, 55, 0.45) !important;
-  box-shadow: 0 10px 30px -5px rgba(212, 175, 55, 0.15), 0 4px 12px -2px rgba(0, 0, 0, 0.04) !important;
-  color: #0f172a !important;
-}
+[data-theme="light"] .landing-surface { background-color: rgba(248, 250, 252, 0.92) !important; }
+[data-theme="light"] .landing-surface-alt { background-color: rgba(241, 245, 249, 0.9) !important; }
+[data-theme="light"] .landing-border { border-color: rgba(0, 48, 135, 0.12) !important; }
+[data-theme="light"] .landing-muted { color: #475569 !important; }
 
 /* Headers, Navbars & Sections */
 [data-theme="light"] header {
