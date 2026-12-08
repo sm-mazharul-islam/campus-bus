@@ -1,7 +1,7 @@
 import { busesRepository, BusesRepository } from "./buses.repository";
 import type { BusDTO, UpdateBusLocationDTO, SetBusTrackingStatusDTO, CreateBusDTO, UpdateBusDTO } from "./buses.types";
 import { ok, fail, ServiceResult } from "@/server/common";
-import { prisma } from "@/server/db";
+import { withTransaction } from "@/lib/db";
 
 /**
  * Business Logic Service for Bus Fleet & GPS Telemetry.
@@ -25,7 +25,7 @@ export class BusesService {
       heading: bus.heading ?? 0,
       emergencySosActive: Boolean(bus.emergencySosActive),
       emergencyIssue: bus.emergencyIssue || null,
-      emergencyReportedAt: bus.emergencyReportedAt ? bus.emergencyReportedAt.toISOString() : null,
+      emergencyReportedAt: bus.emergencyReportedAt ? new Date(bus.emergencyReportedAt).toISOString() : null,
       lastLocationUpdate: bus.updatedAt ? new Date(bus.updatedAt).toISOString() : new Date().toISOString(),
       updatedAt: bus.updatedAt,
     };
@@ -62,13 +62,12 @@ export class BusesService {
     requestUser?: { role?: string; busNumber?: string | null }
   ): Promise<ServiceResult<BusDTO>> {
     const { busNumber, lat, lng, speedKmH = 0, trackingStatus = "SHARING_LIVE", heading = 0 } = dto;
-    console.log(`⚙️ [Service: BusesService] Validating location update for '${busNumber}' from user role: ${requestUser?.role || 'SYSTEM'}`);
+    console.log(`⚙️ [Service: BusesService] Validating location update for '${busNumber}' from user role: ${requestUser?.role || "SYSTEM"}`);
 
     if (!busNumber) {
       return fail("busNumber is required", 400);
     }
 
-    // Role-based validation
     if (requestUser && requestUser.role === "DRIVER" && requestUser.busNumber && requestUser.busNumber !== busNumber) {
       console.warn(`⚠️ [Service: BusesService] Unauthorized: Driver is assigned to ${requestUser.busNumber}, cannot modify ${busNumber}`);
       return fail(`Unauthorized: You are assigned to ${requestUser.busNumber}, not ${busNumber}.`, 403, "FORBIDDEN");
@@ -158,66 +157,78 @@ export class BusesService {
   }
 
   async assignDriver(busNumber: string, driverId: string | null): Promise<ServiceResult<BusDTO>> {
-    console.log(`⚙️ [Service: BusesService] Assigning driver '${driverId || 'None'}' to bus '${busNumber}'`);
+    console.log(`⚙️ [Service: BusesService] Assigning driver '${driverId || "None"}' to bus '${busNumber}'`);
     try {
       const bus = await this.repo.findByBusNumber(busNumber);
       if (!bus) {
         return fail(`Bus ${busNumber} not found`, 404);
       }
 
-      if (driverId) {
-        // Find driver in SQL database
-        const driver = await prisma.user.findUnique({ where: { id: driverId } });
-        if (!driver || driver.role !== "DRIVER") {
-          return fail("Driver not found or user is not a driver", 400);
+      const updated = await withTransaction(async (client) => {
+        if (driverId) {
+          // SELECT Operation: Look up the driver user by unique id to verify DRIVER role.
+          const driverRes = await client.query(
+            `SELECT "id", "name", "role" FROM "User" WHERE "id" = $1 LIMIT 1`,
+            [driverId]
+          );
+          const driver = driverRes.rows[0];
+          if (!driver || driver.role !== "DRIVER") {
+            throw new Error("INVALID_DRIVER");
+          }
+
+          // TABLE UPDATE Operation: Clear any other bus previously assigned to this driver.
+          await client.query(
+            `UPDATE "Bus" SET "driverId" = NULL, "driverName" = NULL, "updatedAt" = CURRENT_TIMESTAMP WHERE "driverId" = $1`,
+            [driver.id]
+          );
+
+          // ROW UPDATE Operation: Clear the previous driver's busNumber if the bus had another driver.
+          if (bus.driverId && bus.driverId !== driver.id) {
+            await client.query(
+              `UPDATE "User" SET "busNumber" = NULL WHERE "id" = $1`,
+              [bus.driverId]
+            );
+          }
+
+          // ROW UPDATE Operation: Assign the new busNumber to the driver's User profile.
+          await client.query(
+            `UPDATE "User" SET "busNumber" = $1 WHERE "id" = $2`,
+            [busNumber, driver.id]
+          );
+
+          // ROW UPDATE Operation: Link driverId and driverName on the target Bus record.
+          const busUpdateRes = await client.query(
+            `UPDATE "Bus" SET "driverId" = $2, "driverName" = $3, "updatedAt" = CURRENT_TIMESTAMP WHERE "busNumber" = $1 RETURNING *`,
+            [busNumber, driver.id, driver.name]
+          );
+
+          console.log(`✅ [Service: BusesService] Successfully assigned driver '${driver.name}' to bus '${busNumber}' in database`);
+          return busUpdateRes.rows[0];
+        } else {
+          if (bus.driverId) {
+            // ROW UPDATE Operation: Clear busNumber on the unassigned driver's User row.
+            await client.query(
+              `UPDATE "User" SET "busNumber" = NULL WHERE "id" = $1`,
+              [bus.driverId]
+            );
+          }
+
+          // ROW UPDATE Operation: Remove driverId and driverName from the target Bus row.
+          const busUpdateRes = await client.query(
+            `UPDATE "Bus" SET "driverId" = NULL, "driverName" = NULL, "updatedAt" = CURRENT_TIMESTAMP WHERE "busNumber" = $1 RETURNING *`,
+            [busNumber]
+          );
+
+          console.log(`✅ [Service: BusesService] Successfully unassigned driver from bus '${busNumber}' in database`);
+          return busUpdateRes.rows[0];
         }
+      });
 
-        // Clear any other bus previously assigned to this driver
-        await prisma.bus.updateMany({
-          where: { driverId: driver.id },
-          data: { driverId: null, driverName: null },
-        });
-
-        // Clear previous driver's busNumber if bus had another driver
-        if (bus.driverId && bus.driverId !== driver.id) {
-          await prisma.user.updateMany({
-            where: { id: bus.driverId },
-            data: { busNumber: null },
-          });
-        }
-
-        // Update driver user's busNumber
-        await prisma.user.update({
-          where: { id: driver.id },
-          data: { busNumber },
-        });
-
-        // Update bus with driver info
-        const updated = await this.repo.update(busNumber, {
-          driverId: driver.id,
-          driverName: driver.name,
-        });
-
-        console.log(`✅ [Service: BusesService] Successfully assigned driver '${driver.name}' to bus '${busNumber}' in database`);
-        return ok(this.mapToDTO(updated));
-      } else {
-        // Unassign driver from bus
-        if (bus.driverId) {
-          await prisma.user.updateMany({
-            where: { id: bus.driverId },
-            data: { busNumber: null },
-          });
-        }
-
-        const updated = await this.repo.update(busNumber, {
-          driverId: null,
-          driverName: null,
-        });
-
-        console.log(`✅ [Service: BusesService] Successfully unassigned driver from bus '${busNumber}' in database`);
-        return ok(this.mapToDTO(updated));
-      }
+      return ok(this.mapToDTO(updated));
     } catch (err: any) {
+      if (err.message === "INVALID_DRIVER") {
+        return fail("Driver not found or user is not a driver", 400);
+      }
       console.error(`❌ [Service: BusesService] Error assigning driver:`, err.message);
       return fail(`Failed to assign driver to bus: ${err.message}`, 500);
     }
@@ -226,21 +237,39 @@ export class BusesService {
   async triggerEmergencySos(busNumber: string, issue: string): Promise<ServiceResult<{ bus: BusDTO; notification: any }>> {
     console.log(`🚨 [Service: BusesService] Triggering Emergency SOS for '${busNumber}': ${issue}`);
     try {
-      const now = new Date();
-      const updatedBus = await prisma.bus.update({
-        where: { busNumber },
-        data: {
-          emergencySosActive: true,
-          emergencyIssue: issue,
-          emergencyReportedAt: now,
-        },
-      });
+      const { updatedBus, notification } = await withTransaction(async (client) => {
+        const now = new Date();
+        // ROW UPDATE Operation: Flag emergency SOS state and issue details on the bus.
+        const busRes = await client.query(
+          `
+          UPDATE "Bus"
+          SET "emergencySosActive"  = true,
+              "emergencyIssue"      = $2,
+              "emergencyReportedAt" = $3,
+              "updatedAt"           = $3
+          WHERE "busNumber" = $1
+          RETURNING *
+          `,
+          [busNumber, issue, now]
+        );
+        if (!busRes.rows[0]) {
+          throw new Error(`Bus ${busNumber} not found`);
+        }
 
-      const notification = await prisma.notification.create({
-        data: {
-          title: `EMERGENCY ALERT: ${busNumber}`,
-          message: `🚨 Emergency Reported on ${busNumber}: ${issue}. Stand by for safety instructions and backup transit.`,
-        },
+        // INSERT Operation: Broadcast emergency SOS alert into the Notification table.
+        const notifRes = await client.query(
+          `
+          INSERT INTO "Notification" ("id", "title", "message")
+          VALUES (gen_random_uuid()::text, $1, $2)
+          RETURNING *
+          `,
+          [
+            `EMERGENCY ALERT: ${busNumber}`,
+            `🚨 Emergency Reported on ${busNumber}: ${issue}. Stand by for safety instructions and backup transit.`,
+          ]
+        );
+
+        return { updatedBus: busRes.rows[0], notification: notifRes.rows[0] };
       });
 
       console.log(`🚨 [Service: BusesService] Emergency SOS logged in database for ${busNumber}`);
@@ -254,20 +283,38 @@ export class BusesService {
   async withdrawEmergencySos(busNumber: string): Promise<ServiceResult<{ bus: BusDTO; notification: any }>> {
     console.log(`✅ [Service: BusesService] Withdrawing Emergency SOS for '${busNumber}'`);
     try {
-      const updatedBus = await prisma.bus.update({
-        where: { busNumber },
-        data: {
-          emergencySosActive: false,
-          emergencyIssue: null,
-          emergencyReportedAt: null,
-        },
-      });
+      const { updatedBus, notification } = await withTransaction(async (client) => {
+        // ROW UPDATE Operation: Clear active SOS flags on the target bus.
+        const busRes = await client.query(
+          `
+          UPDATE "Bus"
+          SET "emergencySosActive"  = false,
+              "emergencyIssue"      = NULL,
+              "emergencyReportedAt" = NULL,
+              "updatedAt"           = CURRENT_TIMESTAMP
+          WHERE "busNumber" = $1
+          RETURNING *
+          `,
+          [busNumber]
+        );
+        if (!busRes.rows[0]) {
+          throw new Error(`Bus ${busNumber} not found`);
+        }
 
-      const notification = await prisma.notification.create({
-        data: {
-          title: `RESOLVED: ${busNumber} Emergency Withdrawn`,
-          message: `✅ Transit issue on ${busNumber} has been resolved by the driver. Normal timetable operation has resumed.`,
-        },
+        // INSERT Operation: Record SOS resolution notification.
+        const notifRes = await client.query(
+          `
+          INSERT INTO "Notification" ("id", "title", "message")
+          VALUES (gen_random_uuid()::text, $1, $2)
+          RETURNING *
+          `,
+          [
+            `RESOLVED: ${busNumber} Emergency Withdrawn`,
+            `✅ Transit issue on ${busNumber} has been resolved by the driver. Normal timetable operation has resumed.`,
+          ]
+        );
+
+        return { updatedBus: busRes.rows[0], notification: notifRes.rows[0] };
       });
 
       console.log(`✅ [Service: BusesService] Emergency SOS withdrawn from database for ${busNumber}`);
