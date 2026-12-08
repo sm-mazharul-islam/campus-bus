@@ -11,7 +11,7 @@ interface LandingTelemetryProps {
 
 export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetryProps) {
   return (
-    <section id="telemetry" className="py-24 border-b border-white/5 bg-slate-950/20 relative">
+    <section id="telemetry" className="landing-surface-alt py-24 border-b landing-border relative transition-colors duration-300">
       <div className="max-w-7xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-5 gap-12 items-center">
         {/* Map details */}
         <Reveal
@@ -25,17 +25,17 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
             </span>
           </div>
 
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
+          <h2 className="text-3xl md:text-4xl font-extrabold dash-heading leading-tight">
             Predict Commute Sequences <br />
             <span className="text-[#D4AF37] gold-glow">Past, Present & Future.</span>
           </h2>
 
-          <p className="text-xs md:text-sm text-slate-400 leading-relaxed">
+          <p className="text-xs md:text-sm dash-muted leading-relaxed">
             Our interactive tracking canvas details the exact progress of transit fleets. View past stops arrived, the active live location node, and ETAs for next predicted stops.
           </p>
 
           {/* Past/Current/Next/Future Detailed Indicators */}
-          <div className="flex flex-col gap-3 bg-slate-900/60 p-5 rounded-2xl border border-[#D4AF37]/15">
+          <div className="flex flex-col gap-3 glass-panel p-5 rounded-2xl border landing-border">
             <span className="text-[10px] uppercase tracking-widest font-black text-[#D4AF37] font-mono block">
               Live Sequence Telemetry (Bus 12)
             </span>
@@ -46,9 +46,9 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
                   ✓
                 </div>
                 <div className="text-left text-xs">
-                  <span className="text-slate-400 block font-mono text-[9px] uppercase">Past Station</span>
-                  <span className="text-white font-semibold">
-                    Nathullabad Bus Terminal <span className="text-slate-500 font-mono font-medium">(Arrived 07:35 AM)</span>
+                  <span className="dash-muted block font-mono text-[9px] uppercase">Past Station</span>
+                  <span className="dash-heading font-semibold">
+                    Nathullabad Bus Terminal <span className="dash-muted font-mono font-medium">(Arrived 07:35 AM)</span>
                   </span>
                 </div>
               </StaggerItem>
@@ -61,7 +61,7 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
                   <span className="text-amber-500 block font-mono text-[9px] uppercase font-black">
                     Active Station (Live location)
                   </span>
-                  <span className="text-white font-bold">
+                  <span className="dash-heading font-bold">
                     Choumatha Circle Crossing <span className="text-[#D4AF37] font-mono font-black animate-pulse">(ACTIVE)</span>
                   </span>
                 </div>
@@ -73,20 +73,20 @@ export default function LandingTelemetry({ liveBuses, routes }: LandingTelemetry
                 </div>
                 <div className="text-left text-xs">
                   <span className="text-sky-400 block font-mono text-[9px] uppercase font-bold">Next Station (Prediction)</span>
-                  <span className="text-white font-semibold">
+                  <span className="dash-heading font-semibold">
                     Rupatali Junction Terminal <span className="text-sky-400 font-mono font-bold">(ETA: In 4 mins)</span>
                   </span>
                 </div>
               </StaggerItem>
 
               <StaggerItem className="flex items-center gap-3">
-                <div className="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-500 text-[10px] font-bold">
+                <div className="w-5 h-5 rounded-full bg-black/5 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-500 text-[10px] font-bold">
                   ⌛
                 </div>
                 <div className="text-left text-xs">
-                  <span className="text-slate-500 block font-mono text-[9px] uppercase">Future Destination</span>
-                  <span className="text-white font-medium">
-                    University Main Gate <span className="text-slate-500 font-mono">(Scheduled 08:05 AM)</span>
+                  <span className="dash-muted block font-mono text-[9px] uppercase">Future Destination</span>
+                  <span className="dash-heading font-medium">
+                    University Main Gate <span className="dash-muted font-mono">(Scheduled 08:05 AM)</span>
                   </span>
                 </div>
               </StaggerItem>
