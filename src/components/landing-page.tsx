@@ -22,6 +22,7 @@ export default function LandingPage({ buses, routes, user }: LandingPageProps) {
   const [liveBuses, setLiveBuses] = useState<any[]>(buses);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync prop updates into local live state
     setLiveBuses(buses);
   }, [buses]);
 
@@ -56,7 +57,7 @@ export default function LandingPage({ buses, routes, user }: LandingPageProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#070a13] text-slate-100 flex flex-col font-sans relative overflow-x-hidden">
+    <div className="landing-root min-h-screen flex flex-col font-sans relative overflow-x-hidden transition-colors duration-300">
       <LandingNavbar user={user} />
       <LandingHero />
       <LandingTelemetry liveBuses={liveBuses} routes={routes} />
