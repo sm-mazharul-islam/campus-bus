@@ -7,9 +7,9 @@ import { Stagger, StaggerItem } from "./motion";
 
 export default function LandingHero() {
   return (
-    <section className="relative min-h-[95vh] flex flex-col justify-center items-center overflow-hidden border-b border-[#D4AF37]/15 py-12">
+    <section className="landing-surface relative min-h-[95vh] flex flex-col justify-center items-center overflow-hidden border-b landing-border py-12">
       {/* Moving Grid Background */}
-      <div className="absolute inset-0 moving-grid pointer-events-none opacity-30" />
+      <div className="absolute inset-0 moving-grid pointer-events-none opacity-30 dark:opacity-30" />
 
       {/* Radar sweeping graphic */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[750px] h-[750px] border border-[#D4AF37]/5 rounded-full pointer-events-none flex items-center justify-center">
@@ -21,8 +21,8 @@ export default function LandingHero() {
       </div>
 
       {/* Navy/Gold custom blur overlays */}
-      <div className="absolute top-[15%] left-[5%] w-[350px] h-[350px] bg-[#003087]/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[15%] right-[5%] w-[350px] h-[350px] bg-[#D4AF37]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-[15%] left-[5%] w-[350px] h-[350px] bg-[#003087]/15 dark:bg-[#003087]/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-[15%] right-[5%] w-[350px] h-[350px] bg-[#D4AF37]/10 dark:bg-[#D4AF37]/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Hero message layout */}
       <Stagger
@@ -44,7 +44,7 @@ export default function LandingHero() {
         </StaggerItem>
 
         <StaggerItem>
-          <h1 className="text-4xl md:text-6xl font-black tracking-tight text-white leading-tight">
+          <h1 className="text-4xl md:text-6xl font-black tracking-tight dash-heading leading-tight">
             Seamless Campus Commutes <br />
             <span className="text-[#D4AF37] gold-glow relative inline-block">
               For BU Buses
@@ -54,7 +54,7 @@ export default function LandingHero() {
         </StaggerItem>
 
         <StaggerItem>
-          <p className="text-sm md:text-base text-slate-400 max-w-2xl leading-relaxed">
+          <p className="text-sm md:text-base dash-muted max-w-2xl leading-relaxed">
             Locate Bangladesh University iconic yellow buses instantly on custom
             vector maps. Predict arrival sequences and verify live satellite
             coordinates directly on Google Maps.
@@ -71,7 +71,7 @@ export default function LandingHero() {
           </Link>
           <Link
             href="#telemetry"
-            className="px-8 py-4 bg-slate-900/60 hover:bg-slate-900 border border-white/10 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-all duration-300 hover:scale-105"
+            className="px-8 py-4 glass-panel border landing-border rounded-xl text-xs font-bold dash-muted hover:text-[var(--heading)] transition-all duration-300 hover:scale-105"
           >
             Live Telemetry Stream
           </Link>
