@@ -1,7 +1,7 @@
 import { usersRepository, UsersRepository } from "./users.repository";
 import type { UserDTO, CreateUserDTO, UpdateUserRoleDTO, UpdateUserBusDTO } from "./users.types";
 import { ok, fail, ServiceResult } from "@/server/common";
-import { prisma } from "@/server/db";
+import { query, withTransaction } from "@/lib/db";
 
 /**
  * Business Logic Service for User Management.
@@ -79,13 +79,11 @@ export class UsersService {
     }
 
     try {
-      // Check unique email
       const existingEmail = await this.repo.findByEmail(normalizedEmail);
       if (existingEmail) {
         return fail("An account with this email address already exists", 409, "CONFLICT");
       }
 
-      // Check unique student ID if provided
       if (studentId) {
         const existingStudent = await this.repo.findByStudentId(studentId.trim());
         if (existingStudent) {
@@ -99,13 +97,13 @@ export class UsersService {
         studentId: studentId ? studentId.trim() : null,
       });
 
-      // If user is a DRIVER with assigned bus, synchronize Bus table!
+      // If user is a DRIVER with assigned bus, synchronize Bus table using Raw SQL!
       if (role === "DRIVER" && dto.busNumber) {
         console.log(`🗄️ [SQL DB: UsersService] Synchronizing Bus table: Assigning '${dto.busNumber}' to driver '${created.name}' (${created.id})`);
-        await prisma.bus.updateMany({
-          where: { busNumber: dto.busNumber },
-          data: { driverId: created.id, driverName: created.name },
-        });
+        await query(
+          `UPDATE "Bus" SET "driverId" = $1, "driverName" = $2, "updatedAt" = CURRENT_TIMESTAMP WHERE "busNumber" = $3`,
+          [created.id, created.name, dto.busNumber]
+        );
       }
 
       console.log(`✅ [Service: UsersService] Admin successfully created user: ${created.id}`);
@@ -127,12 +125,12 @@ export class UsersService {
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dto.userId);
       const user = isUuid ? await this.repo.findById(dto.userId) : await this.repo.findByEmail(dto.userId);
 
-      // If driver is demoted from DRIVER, clear any linked bus
+      // If driver is demoted from DRIVER, clear any linked bus in PostgreSQL.
       if (user && user.role === "DRIVER" && targetRole !== "DRIVER") {
-        await prisma.bus.updateMany({
-          where: { driverId: user.id },
-          data: { driverId: null, driverName: null },
-        });
+        await query(
+          `UPDATE "Bus" SET "driverId" = NULL, "driverName" = NULL, "updatedAt" = CURRENT_TIMESTAMP WHERE "driverId" = $1`,
+          [user.id]
+        );
       }
 
       const updated = await this.repo.updateRole(dto.userId, targetRole);
@@ -143,7 +141,7 @@ export class UsersService {
   }
 
   async updateUserBusPass(dto: UpdateUserBusDTO): Promise<ServiceResult<UserDTO>> {
-    console.log(`⚙️ [Service: UsersService] Updating bus assignment for '${dto.userId}' -> '${dto.busNumber || 'None'}'`);
+    console.log(`⚙️ [Service: UsersService] Updating bus assignment for '${dto.userId}' -> '${dto.busNumber || "None"}'`);
     try {
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dto.userId);
       const user = isUuid ? await this.repo.findById(dto.userId) : await this.repo.findByEmail(dto.userId);
@@ -153,25 +151,29 @@ export class UsersService {
         return fail(`User '${dto.userId}' not found in database`, 404, "NOT_FOUND");
       }
 
-      // If user is a DRIVER, synchronize Bus table in PostgreSQL!
-      if (user.role === "DRIVER") {
-        // Clear any old buses that had this driver
-        await prisma.bus.updateMany({
-          where: { driverId: user.id },
-          data: { driverId: null, driverName: null },
-        });
+      const updated = await withTransaction(async (client) => {
+        // If user is a DRIVER, synchronize Bus table atomically inside a transaction!
+        if (user.role === "DRIVER") {
+          await client.query(
+            `UPDATE "Bus" SET "driverId" = NULL, "driverName" = NULL, "updatedAt" = CURRENT_TIMESTAMP WHERE "driverId" = $1`,
+            [user.id]
+          );
 
-        // If new bus selected, assign this driver to the bus
-        if (dto.busNumber) {
-          // Clear any previous driver assigned to that bus
-          await prisma.bus.updateMany({
-            where: { busNumber: dto.busNumber },
-            data: { driverId: user.id, driverName: user.name },
-          });
+          if (dto.busNumber) {
+            await client.query(
+              `UPDATE "Bus" SET "driverId" = $1, "driverName" = $2, "updatedAt" = CURRENT_TIMESTAMP WHERE "busNumber" = $3`,
+              [user.id, user.name, dto.busNumber]
+            );
+          }
         }
-      }
 
-      const updated = await this.repo.updateBusNumber(user.id, dto.busNumber || null);
+        const userUpdateRes = await client.query(
+          `UPDATE "User" SET "busNumber" = $2 WHERE "id" = $1 RETURNING *`,
+          [user.id, dto.busNumber || null]
+        );
+        return userUpdateRes.rows[0];
+      });
+
       console.log(`✅ [Service: UsersService] Successfully updated database: User '${user.name}' -> Bus '${updated.busNumber || "None"}'`);
       return ok(this.mapToDTO(updated));
     } catch (err: any) {
@@ -187,10 +189,10 @@ export class UsersService {
       const user = isUuid ? await this.repo.findById(userId) : await this.repo.findByEmail(userId);
 
       if (user && user.role === "DRIVER") {
-        await prisma.bus.updateMany({
-          where: { driverId: user.id },
-          data: { driverId: null, driverName: null },
-        });
+        await query(
+          `UPDATE "Bus" SET "driverId" = NULL, "driverName" = NULL, "updatedAt" = CURRENT_TIMESTAMP WHERE "driverId" = $1`,
+          [user.id]
+        );
       }
 
       await this.repo.delete(user ? user.id : userId);
