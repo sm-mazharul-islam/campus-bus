@@ -7,7 +7,7 @@ export default function LandingBusShowcase() {
   return (
     <section
       id="fleet"
-      className="py-24 border-b border-white/5 bg-slate-950/40 relative"
+      className="landing-surface py-24 border-b landing-border relative transition-colors duration-300"
     >
       <div className="max-w-7xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Vector representation of BU Yellow Bus */}
@@ -123,10 +123,10 @@ export default function LandingBusShowcase() {
             <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block mb-1">
               Insignia Showcase
             </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white">
+            <h2 className="text-3xl md:text-4xl font-extrabold dash-heading">
               The BU Bus Fleet
             </h2>
-            <p className="text-xs md:text-sm text-slate-400 mt-2 leading-relaxed">
+            <p className="text-xs md:text-sm dash-muted mt-2 leading-relaxed">
               The yellow double-deckers are the pride of Bangladesh University.
               Equipped with GPS coordinate trackers, they transport thousands of
               students across the city daily.
@@ -137,15 +137,15 @@ export default function LandingBusShowcase() {
             className="grid grid-cols-2 gap-4 text-xs font-mono"
             stagger={0.12}
           >
-            <StaggerItem className="glass-panel p-4 rounded-xl border border-white/5">
-              <span className="text-slate-500 block">Fleet Capacity</span>
-              <span className="font-bold text-white text-sm">
+            <StaggerItem className="glass-panel p-4 rounded-xl border landing-border">
+              <span className="dash-muted block">Fleet Capacity</span>
+              <span className="font-bold dash-heading text-sm">
                 60+ Students / Bus
               </span>
             </StaggerItem>
-            <StaggerItem className="glass-panel p-4 rounded-xl border border-white/5">
-              <span className="text-slate-500 block">Active Status</span>
-              <span className="font-bold text-emerald-400 text-sm">
+            <StaggerItem className="glass-panel p-4 rounded-xl border landing-border">
+              <span className="dash-muted block">Active Status</span>
+              <span className="font-bold text-emerald-500 dark:text-emerald-400 text-sm">
                 Real-Time Sync
               </span>
             </StaggerItem>
