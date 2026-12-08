@@ -7,30 +7,30 @@ import { Reveal, Stagger, StaggerItem } from "./motion";
 
 export default function LandingPersonas() {
   return (
-    <section id="roles" className="py-24 border-b border-white/5 bg-slate-950/20 relative">
+    <section id="roles" className="landing-surface-alt py-24 border-b landing-border relative transition-colors duration-300">
       <div className="max-w-7xl w-full mx-auto px-6 text-center flex flex-col gap-12">
         <Reveal>
           <span className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold block mb-1">
             Developer Playground
           </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white">Choose Your Console Role</h2>
-          <p className="text-xs md:text-sm text-slate-400 max-w-xl mx-auto mt-2">
+          <h2 className="text-3xl md:text-4xl font-extrabold dash-heading">Choose Your Console Role</h2>
+          <p className="text-xs md:text-sm dash-muted max-w-xl mx-auto mt-2">
             Select one of our preset quick-access profiles below to instantly test different dashboards in one click!
           </p>
         </Reveal>
 
         <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-8" stagger={0.14}>
           {/* Student Flip-Card */}
-          <StaggerItem className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
+          <StaggerItem className="glass-panel p-6 rounded-2xl border landing-border hover:border-blue-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:-translate-y-1.5 hover:shadow-xl">
             <div className="flex flex-col items-center gap-3">
               <div className="w-14 h-14 bg-blue-500/10 border border-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 transition-all duration-300 group-hover:scale-110 shadow-lg">
                 <Users className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="font-extrabold text-white text-base">Student Portal</h3>
-                <p className="text-xs text-slate-500 mt-0.5">Sadia Islam • 11th CSE</p>
+                <h3 className="font-extrabold dash-heading text-base">Student Portal</h3>
+                <p className="text-xs dash-muted mt-0.5">Sadia Islam • 11th CSE</p>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed mt-2">
+              <p className="text-xs dash-muted leading-relaxed mt-2">
                 View scheduled bus timelines, verify live coordinates, ask AI Schedule assistants questions, and customize notifications.
               </p>
             </div>
@@ -45,16 +45,16 @@ export default function LandingPersonas() {
           </StaggerItem>
 
           {/* Driver Flip-Card */}
-          <StaggerItem className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-amber-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
+          <StaggerItem className="glass-panel p-6 rounded-2xl border landing-border hover:border-amber-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:-translate-y-1.5 hover:shadow-xl">
             <div className="flex flex-col items-center gap-3">
               <div className="w-14 h-14 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center justify-center text-amber-400 transition-all duration-300 group-hover:scale-110 shadow-lg">
                 <Bus className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="font-extrabold text-white text-base">Driver Console</h3>
-                <p className="text-xs text-slate-500 mt-0.5">Abul Kalam • Bus 12</p>
+                <h3 className="font-extrabold dash-heading text-base">Driver Console</h3>
+                <p className="text-xs dash-muted mt-0.5">Abul Kalam • Bus 12</p>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed mt-2">
+              <p className="text-xs dash-muted leading-relaxed mt-2">
                 Control the interactive virtual steering wheel, start live drive simulations updating coordinates, and trigger SOS alerts.
               </p>
             </div>
@@ -85,16 +85,16 @@ export default function LandingPersonas() {
           </StaggerItem>
 
           {/* Admin Flip-Card */}
-          <StaggerItem className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-purple-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:translate-y-[-5px]">
+          <StaggerItem className="glass-panel p-6 rounded-2xl border landing-border hover:border-purple-500/30 transition-all duration-500 flex flex-col justify-between text-center gap-6 group hover:-translate-y-1.5 hover:shadow-xl">
             <div className="flex flex-col items-center gap-3">
               <div className="w-14 h-14 bg-purple-500/10 border border-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 transition-all duration-300 group-hover:scale-110 shadow-lg">
                 <ShieldCheck className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="font-extrabold text-white text-base">Admin Dashboard</h3>
-                <p className="text-xs text-slate-500 mt-0.5">Prof. Mahmudul Hasan</p>
+                <h3 className="font-extrabold dash-heading text-base">Admin Dashboard</h3>
+                <p className="text-xs dash-muted mt-0.5">Prof. Mahmudul Hasan</p>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed mt-2">
+              <p className="text-xs dash-muted leading-relaxed mt-2">
                 Manage active bus inventories, build route stop maps interactively, view analytical ridership Recharts, and broadcast FCM alerts.
               </p>
             </div>
