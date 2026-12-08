@@ -71,9 +71,10 @@ export default function LandingNavbar({ user }: LandingNavbarProps) {
       <div
         className={`relative transition-all duration-500 ${
           solid
-            ? "bg-[#070a13]/85 backdrop-blur-xl border-b border-[#D4AF37]/20 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.9)]"
+            ? "backdrop-blur-xl border-b shadow-[0_10px_40px_-15px_rgba(0,0,0,0.35)]"
             : "bg-transparent border-b border-transparent"
         }`}
+        style={solid ? { backgroundColor: "color-mix(in srgb, var(--background) 88%, transparent)", borderColor: "var(--border-color)" } : undefined}
       >
         <div className="max-w-7xl w-full mx-auto px-6 h-16 md:h-[4.5rem] flex items-center justify-between gap-4">
           {/* Brand */}
@@ -82,10 +83,10 @@ export default function LandingNavbar({ user }: LandingNavbarProps) {
               <Compass className="h-5 w-5 text-[#D4AF37] transition-transform duration-500 group-hover:rotate-180" />
             </div>
             <div className="leading-tight">
-              <span className="text-lg font-black tracking-tight text-white block">
+              <span className="text-lg font-black tracking-tight dash-heading block">
                 Campus<span className="text-[#D4AF37]">Bus</span>
               </span>
-              <span className="text-[9px] text-slate-400 block tracking-[0.22em] uppercase font-mono">
+              <span className="text-[9px] dash-muted block tracking-[0.22em] uppercase font-mono">
                 Bangladesh University
               </span>
             </div>
@@ -102,7 +103,7 @@ export default function LandingNavbar({ user }: LandingNavbarProps) {
                   className={`relative px-3.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors duration-300 ${
                     isActive
                       ? "text-[#D4AF37]"
-                      : "text-slate-300 hover:text-white"
+                      : "dash-muted hover:text-[var(--heading)]"
                   }`}
                 >
                   <span className="relative z-10">{link.label}</span>
@@ -141,7 +142,7 @@ export default function LandingNavbar({ user }: LandingNavbarProps) {
               <>
                 <Link
                   href="/login"
-                  className="px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-colors"
+                  className="px-3 py-2 rounded-xl text-xs font-bold dash-muted hover:text-[var(--heading)] transition-colors"
                 >
                   Sign In
                 </Link>
@@ -163,7 +164,7 @@ export default function LandingNavbar({ user }: LandingNavbarProps) {
               onClick={() => setMobileOpen((open) => !open)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
-              className="p-2 rounded-xl border border-white/10 text-slate-300 hover:text-white hover:border-[#D4AF37]/30 transition-colors"
+              className="p-2 rounded-xl border dash-border dash-muted hover:text-[var(--heading)] hover:border-[#D4AF37]/30 transition-colors"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" />
@@ -189,7 +190,8 @@ export default function LandingNavbar({ user }: LandingNavbarProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: -12 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="lg:hidden bg-[#070a13]/95 backdrop-blur-xl border-b border-[#D4AF37]/20 shadow-2xl"
+            className="lg:hidden backdrop-blur-xl border-b shadow-2xl"
+            style={{ backgroundColor: "color-mix(in srgb, var(--background) 96%, transparent)", borderColor: "var(--border-color)" }}
           >
             <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-1">
               {links.map((link) => (
@@ -200,14 +202,14 @@ export default function LandingNavbar({ user }: LandingNavbarProps) {
                   className={`px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${
                     active === link.href
                       ? "bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20"
-                      : "text-slate-300 hover:text-white hover:bg-white/5"
+                      : "dash-muted hover:text-[var(--heading)] hover:bg-white/5"
                   }`}
                 >
                   {link.label}
                 </a>
               ))}
 
-              <div className="h-px bg-white/10 my-2" />
+              <div className="h-px my-2" style={{ backgroundColor: "var(--border-color)" }} />
 
               {user ? (
                 <Link
@@ -223,7 +225,7 @@ export default function LandingNavbar({ user }: LandingNavbarProps) {
                   <Link
                     href="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-300 border border-white/10 text-center hover:text-white transition-colors"
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold dash-muted border dash-border text-center hover:text-[var(--heading)] transition-colors"
                   >
                     Sign In
                   </Link>
