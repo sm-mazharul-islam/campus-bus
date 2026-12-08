@@ -2,6 +2,10 @@
 @import "./animations.css";
 @import "./light-theme.css";
 
+/* Make Tailwind's `dark:` variant follow our theme toggle (data-theme/class),
+   not only the OS media query. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root,
 [data-theme="dark"] {
   --primary: #003087;      /* Deep Navy */
@@ -78,6 +82,27 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Theme-aware landing surfaces (used by homepage sections) */
+.landing-root {
+  background: var(--background);
+  color: var(--foreground);
+}
+.landing-surface {
+  background-color: color-mix(in srgb, var(--app-bg-start) 55%, transparent);
+}
+.landing-surface-alt {
+  background-color: color-mix(in srgb, var(--app-bg-end) 45%, transparent);
+}
+.landing-border {
+  border-color: var(--border-color);
+}
+.landing-muted {
+  color: var(--muted);
+}
+.landing-heading {
+  color: var(--heading);
+}
+
 html {
   scroll-padding-top: 5.5rem;
 }
@@ -149,7 +174,7 @@ html {
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
 }
 
 .glass-panel-gold {
@@ -157,7 +182,18 @@ html {
   backdrop-filter: blur(16px);
   border: 1px solid rgba(212, 175, 55, 0.25);
   box-shadow: 0 8px 32px 0 rgba(212, 175, 55, 0.08);
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
+}
+
+[data-theme="light"] .glass-panel:not(.leaflet-container):not(.leaflet-container *) {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 48, 135, 0.14);
+  box-shadow: 0 10px 30px -5px rgba(0, 48, 135, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+}
+[data-theme="light"] .glass-panel-gold:not(.leaflet-container):not(.leaflet-container *) {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: 0 10px 30px -5px rgba(212, 175, 55, 0.15), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
 }
 
 .gold-glow {
@@ -182,4 +218,16 @@ html {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(212, 175, 55, 0.5);
+}
+
+/* Subtle dashboard content entrance */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise-in {
+  animation: rise-in 0.45s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise-in { animation: none; }
 }
