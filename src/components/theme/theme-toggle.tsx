@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { useTheme } from "./theme-context";
 import { Sun, Moon, Sparkles } from "lucide-react";
 
@@ -9,13 +9,11 @@ interface ThemeToggleProps {
   variant?: "pill" | "compact";
 }
 
+const emptySubscribe = () => () => {};
+
 export default function ThemeToggle({ className = "", variant = "pill" }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   if (!mounted) {
     // Avoid SSR hydration layout shift with a placeholder of matching dimensions
@@ -23,7 +21,9 @@ export default function ThemeToggle({ className = "", variant = "pill" }: ThemeT
       <div
         className={`h-9 ${
           variant === "compact" ? "w-9" : "w-28"
-        } rounded-xl bg-slate-900/40 border border-white/10 animate-pulse ${className}`}
+        } rounded-xl border animate-pulse ${className}`}
+        style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--border-color)" }}
+        aria-hidden="true"
       />
     );
   }
