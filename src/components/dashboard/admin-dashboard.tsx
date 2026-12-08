@@ -13,6 +13,7 @@ import {
 import DashboardShell, { DashboardNavItem } from "./dashboard-shell";
 import AdminStats from "./admin/admin-stats";
 import AdminOverviewCharts from "./admin/admin-overview-charts";
+import AdminSqlAnalyticsPanel from "./admin/admin-sql-analytics-panel";
 import AdminBusesTab from "./admin/admin-buses-tab";
 import AdminRoutesTab from "./admin/admin-routes-tab";
 import AdminNotificationsTab from "./admin/admin-notifications-tab";
@@ -89,7 +90,12 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
         />
 
         <div className="flex-1 flex flex-col gap-6">
-          {activeSubTab === "overview" && <AdminOverviewCharts fleetStatusData={fleetStatusData} routeStopsData={routeStopsData} />}
+          {activeSubTab === "overview" && (
+            <>
+              <AdminOverviewCharts fleetStatusData={fleetStatusData} routeStopsData={routeStopsData} />
+              <AdminSqlAnalyticsPanel />
+            </>
+          )}
 
           {activeSubTab === "activity" && (
             <AdminActivityTab
